@@ -2,6 +2,10 @@
 
 This part follows one machine-learning system from the problem to production: deciding, while the customer waits, whether a mobile-money transfer is fraud.
 
+![An investigator leans over a table covered with rows of blank slips that all look alike. A magnifying glass rests over one orange slip with a cut corner. A dark phone lies beside the slips.](../figures/illustrations/out/part7.svg)
+
+**Opening picture.** Nearly every slip is honest. The odd one must be found while the customer waits, and stopping the wrong one costs money too.
+
 *The problem.* Fraud is rare, its truth arrives days late, and a wrong decision costs money either way.
 
 *The ordering principle.* The chapters follow the life of the system: the problem, metrics, data, validation, baselines, the training pipeline, features, measurement, integration, monitoring and serving. Read them in order.
@@ -22,6 +26,10 @@ All the labs share `labs/fraud` in the companion repository: 60 days of a seeded
 ## Chapter 66: Defining the fraud problem
 
 *Needs: Chapters 1 and 44. You will meet: friction cost, label delay. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![On a street of small shops a woman stares in alarm at her phone, whose screen shows a cross. In front, a man in a jacket walks away from her, looking at a SIM card held between his fingers.](../figures/illustrations/out/66.svg)
+
+**Opening picture.** Her phone has gone silent because her number now works in a stranger’s SIM card. The next transfer will look like hers.
 
 ### 66.1 The problem: Decide in 200 ms whether a transfer is fraud, and learn the truth days later
 
@@ -246,6 +254,10 @@ Further reading: Chip Huyen, *Designing Machine Learning Systems*, O'Reilly, 202
 ## Chapter 67: Metrics and loss functions
 
 *Needs: Chapter 66. You will meet: PR-AUC, focal loss, expected-cost threshold. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A woman in a headwrap leans over a wide wooden tray holding hundreds of pale beans. Her fingers have found the only two dark, bad ones. Behind her a man stacks sacks in the store.](../figures/illustrations/out/67.svg)
+
+**Opening picture.** Two bad beans in a whole tray. Call every bean good and you are nearly always right, yet you have found nothing.
 
 ### 67.1 The problem: A model that is 99.85% accurate may still be worth nothing
 
@@ -484,6 +496,10 @@ Further reading: Takaya Saito and Marc Rehmsmeier, "The Precision-Recall Plot Is
 
 *Needs: Chapters 10, 66 and 67. You will meet: point-in-time feature, target leakage, maturity window. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A man stands behind a table covered with rows of joined paper records. He holds up one page of a darker shade, taken from a gap in the rows. Its mark is at the end of the row of small boxes; on every other page the mark is near the start.](../figures/illustrations/out/68.svg)
+
+**Opening picture.** He lifts out the one page written after the day it describes. A training set may hold only what was known that day.
+
 ### 68.1 The problem: A model that looks excellent offline and fails in production
 
 The data team extracts sixty days of transactions, joins on customer and complaint tables, labels every transaction reported as fraud, and hands over a training set. The model trained on it looks excellent. In production it is worse than the old rules.
@@ -702,6 +718,10 @@ Further reading: Shachar Kaufman, Saharon Rosset and Claudia Perlich, "Leakage i
 
 *Needs: Chapters 67 and 68. You will meet: walk-forward validation, group split. Time: about 1 hour to read, 1 hour for the lab.*
 
+![A schoolgirl sits on a veranda bench reading an old question paper from a pile beside her. Through the wide doorway, a paper with a different pattern lies on the front desk of an exam room, and a teacher lays out more.](../figures/illustrations/out/69.svg)
+
+**Opening picture.** She can answer every old paper. The paper waiting on the desk asks something new, so her practice marks promise too much.
+
 ### 69.1 The problem: Every estimate made from the past was about 0.2 too high
 
 Before the fraud model goes live, the team must say how well it will work next month. The usual answer, split the data at random into training and test sets and report the test score, assumes next month looks like a random sample of last month. In fraud it does not: criminals change tactics, and the same victims and mule accounts appear on both sides of a random split.
@@ -915,6 +935,10 @@ Further reading: Rob J. Hyndman and George Athanasopoulos, *Forecasting: Princip
 ## Chapter 70: Baselines, calibration and error analysis
 
 *Needs: Chapters 67 to 69. You will meet: baseline scorer, calibrated score, Brier score, Platt scaling. Time: about 1 hour to read, 1 hour for the lab.*
+
+![An older woman in a jacket leans over an office table and points at the first of three piles of cards. Behind the table a young analyst holds a single slip and looks at the piles, unsure.](../figures/illustrations/out/70.svg)
+
+**Opening picture.** The analyst brings one score. The risk manager has three questions, and each pile of cards needs its own answer.
 
 ### 70.1 The problem: A score of 0.561 that answers none of the risk manager's questions
 
@@ -1143,6 +1167,10 @@ Now do the same for your own system.
 
 *Needs: Chapters 67 to 70. You will meet: runs log, model registry, promotion check. Time: about 1 hour to read, 1 hour for the lab.*
 
+![An investigator in a headscarf holds open the door of a tall cupboard filled with identical plain boxes and rests a hand on one of them. A man from the team stands on the other side with a hand to his head, unable to help.](../figures/illustrations/out/71.svg)
+
+**Opening picture.** Is it this one? One of these boxes was in use on the day of the fraud, but nobody wrote down which.
+
 ### 71.1 The problem: Nobody can say which model was running
 
 Three months after launch, an investigator asks why the model let a fraud through, and the team cannot say which model was running. A notebook trained it on someone's laptop; the data has since been refreshed; retraining gives a different model. A training pipeline fixes this by making every model a recorded function of its inputs, and by letting a model into production only through a registry that checks it. The question: can anyone say which model was running, rebuild it and show why it was allowed in?
@@ -1369,6 +1397,10 @@ Now do the same for your own system.
 ## Chapter 72: Features and training-serving skew
 
 *Needs: Chapters 66 to 71. You will meet: training-serving skew, feature registry. Time: about 1 hour to read, 1 hour for the lab.*
+
+![Two kitchens stand side by side with a wall between them, and the same recipe sheet hangs in both. A man measures salt with a big spoon; a woman in the other kitchen measures it with a tiny one.](../figures/illustrations/out/72.svg)
+
+**Opening picture.** Same recipe, two kitchens, two spoons. Nothing goes wrong that anyone can hear, yet the two dishes will not taste the same.
 
 ### 72.1 The problem: A model can be wrong in production while nothing crashes
 
@@ -1598,6 +1630,10 @@ Now do the same for your own system.
 
 *Needs: Chapters 67, 69 and 71. You will meet: bootstrap interval, paired comparison, statistical power, A/A test. Time: about 1 hour to read, 1 hour for the lab.*
 
+![At an open-air market an old trader on a stool tosses a coin and watches it in the air. Two almost equal heaps of beans lie on a mat in front of him. A shopper with a basket watches the coin too.](../figures/illustrations/out/73.svg)
+
+**Opening picture.** One pile looks a little bigger. With a difference this small, looking once tells you no more than tossing a coin.
+
 ### 73.1 The problem: A gain of 0.008 in PR-AUC may be luck, and a two-week test may see nothing
 
 The team wants to replace the 3-epoch model with a 6-epoch one: its PR-AUC is 0.569 against 0.561. Then the product manager proposes an online test: half the customers on each model for two weeks. Both plans assume that the numbers mean more than they do. A test set with 103 frauds, and an experiment that sees seven frauds a day, carry a lot of luck. This chapter measures how much. The question: how much of a metric's movement is luck, and how long must a test run to see a real change?
@@ -1808,6 +1844,10 @@ Now do the same for your own system.
 ## Chapter 74: Integration: latency, fallbacks and safe rollout
 
 *Needs: Chapters 67 to 73. You will meet: tail percentile, shadow deployment, error budget. Time: about 1 hour to read, 1 hour for the lab.*
+
+![A customer with banknotes in one hand waits at an office counter and watches an hourglass whose top half is nearly empty. Behind the counter a guard is still searching an open bag.](../figures/illustrations/out/74.svg)
+
+**Opening picture.** The bag check stands for the fraud check. The sand is nearly gone, the check is not finished, and the customer still waits to send money.
 
 ### 74.1 The problem: A check that runs late must still be answered
 
@@ -2029,6 +2069,10 @@ Now do the same for your own system.
 
 *Needs: Chapters 66 to 74. You will meet: population stability index, label maturity. Time: about 1 hour to read, 1 hour for the lab.*
 
+![A guard stands at the closed front gate of a compound and looks down the road to the left. Behind him, on the right, a man with a bag walks in along a new path through a gap in the hedge.](../figures/illustrations/out/75.svg)
+
+**Opening picture.** The gate is guarded as well as ever, so all seems quiet. A new path goes round it, and nobody is watching that.
+
 ### 75.1 The problem: A model can lose recall while every dashboard stays green
 
 The model went live on day 30 and worked. On day 45 the takeover gangs changed their habits. Instead of moving the money within hours of the subscriber identity module (SIM) swap, they wait between half a day and two days. Often the swap is no longer "in the last 24 hours" when the money moves. Nothing breaks, no error is logged, and the dashboards stay green. This chapter asks which signals would have shown the change, how soon, and what retraining can and cannot fix. The question: which signal would have shown the change on day 45, and would retraining have fixed it?
@@ -2245,6 +2289,10 @@ Now do the same for your own system.
 ## Chapter 76: Serving at scale
 
 *Needs: Chapters 66 to 75. You will meet: offered load, micro-batching, quantisation. Time: about 1 hour to read, 1 hour for the lab.*
+
+![Two views of the same small ferry at the end of the same wooden jetty on a lake. On the left, under a high noon sun, a packed queue fills the jetty. On the right, with the sun low over the hills, the jetty is empty.](../figures/illustrations/out/76.svg)
+
+**Opening picture.** One small ferry, at noon and in the evening. A crossing sized for the average hour leaves a crowd waiting at the busiest one.
 
 ### 76.1 The problem: A service that is fine at the average can be slow at the peak
 

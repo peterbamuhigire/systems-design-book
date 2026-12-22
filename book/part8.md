@@ -2,6 +2,10 @@
 
 Parts 1 to 7 teach what to build and how to measure it. This part teaches the habits that make a design something other people can trust.
 
+![A market trader stands beside a table and explains with open hands. A small orange basket sits on the table. Four people sit round it and listen, one of them writing in a notebook. Market stalls stand behind them.](../figures/illustrations/out/part8.svg)
+
+**Opening picture.** Before the team draws anything, the trader says what a market day is like. Four people listen, and the plan starts from that.
+
 *The problem.* A design can be clever and still be wrong for the people who must use, pay for, defend or run it.
 
 *The ordering principle.* The chapters run in the order a project meets these problems: asking what is needed, recording why, knowing who might misuse the system, handling personal data and money, serving many customers, running it live and testing it. Each names what it needs, so you may read them as you meet them.
@@ -20,6 +24,10 @@ Parts 1 to 7 teach what to build and how to measure it. This part teaches the ha
 ## Chapter 77: Requirements and quality scenarios
 
 *Needs: Chapter F2 (the life of a system, from need to retirement), Chapter F10 (percentiles and estimates) and Chapter 2 (latency and throughput). You will meet: stakeholder, functional requirement, non-functional requirement, fit criterion, acceptance criterion, assumption, quality scenario. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![In a clinic waiting room a phone lies on the counter and shows only a ring of loading dots. A nurse looks down at it with a worried face. A developer beside her points at the same phone and smiles. Four patients wait on a bench behind them.](../figures/illustrations/out/77.svg)
+
+**Opening picture.** One screen, two verdicts. The nurse calls it slow, the developer calls it fast, and nobody has written down what fast means.
 
 ### 77.1 The problem: "It must be fast" cannot be built or tested
 
@@ -253,6 +261,10 @@ Now do the same for your own system.
 
 *Needs: Chapter 77 (requirements with identifiers, so that a design can point to each one). You will meet: provisional decision, design document, non-goal, traceability, orphan, change impact, change intake. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a store room a new developer lifts up a box and looks at it with a puzzled face. Every other box on the shelves has a label; this one has none. Beside her are a cleared desk and an empty chair.](../figures/illustrations/out/78.svg)
+
+**Opening picture.** One box has no label, and the person who put it there has left. Is it safe to throw away? Nobody can say.
+
 ### 78.1 The problem: Nobody remembers why the queue was chosen
 
 A school-fees team picks a managed queue to send short message service (SMS) receipts. A year later a new developer finds the bill, sees a cheaper option and proposes a change. Nobody remembers what else was considered, what the team assumed about volume or who agreed. The old developer has left. The new one reverses the choice, the receipts stop for two days and the school owner asks who decided. The question this chapter answers is: how do you write a choice down so that it can be checked, revisited and traced to the need it serves?
@@ -483,6 +495,10 @@ Row 3 is the gap the table exists to show. Beneath the table the one-page docume
 
 *Needs: Chapter 6 (an API is a contract), Chapter 43 (a login proves who someone is) and Chapter 77 (a requirement is a number you can test). You will meet: trust boundary, actor, asset, authentication, authorisation, abuse case, audit event, threat register. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a school veranda a table is set with rows of closed envelopes. A parent in front of it has opened one and reads the sheet from inside with raised eyebrows. The clerk behind the table has turned away to a shelf, while a mother and a schoolboy wait on the left.](../figures/illustrations/out/79.svg)
+
+**Opening picture.** Any parent can pick up any envelope. This one holds a stranger’s results, and no one is writing down who opened it.
+
 ### 79.1 The problem: Anyone with a student number can read any result
 
 A school-results service lets a parent read a child's marks by sending the child's student number. It works on the first day. On the second day a curious parent changes the number by one and reads a stranger's result. A teacher at one school opens a mark at another. Nobody notices, because the service keeps no record of who asked for what. The question this chapter answers is: how do you find the holes in a design before someone else does, close them and show that they are closed?
@@ -700,6 +716,10 @@ The last row has no test, and the register says so. Now do the same for your own
 ## Chapter 80: Personal data and the law
 
 *Needs: Chapter 79 (a mark, a code or a log is an asset behind a boundary) and Chapter 12 (a database keeps rows you can find and remove). You will meet: personal data, data subject, consent, minimisation, retention, erasure, data steward, data quality dimension. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![In a small clinic office a clerk sits at a desk and holds up an open notebook and reads it with a worried face. A tall pile of papers stands beside the notebook and a drawer of the filing cabinet behind is still open. A patient sits by the desk and waits.](../figures/illustrations/out/80.svg)
+
+**Opening picture.** The patient has asked the clinic to delete everything about them. The clerk has looked in three places and cannot say if there is a fourth.
 
 ### 80.1 The problem: A clinic cannot say what it holds or when it will let go
 
@@ -926,6 +946,10 @@ The log period of 90 days and the export period of 30 days are choices made for 
 
 *Needs: Chapter 4 (a transaction happens fully or not at all), Chapter F5 (a database keeps records you can look up) and Chapter F10 (arithmetic and estimates). You will meet: double-entry, posting, reversal, ledger invariant, reconciliation, rounding rule, document number. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Under a mango tree a savings group gathers at a long table. The treasurer rubs out one line in an open ledger, leaving only an orange smudge among the written lines. At the other end three members look at the cash box, and one of them counts the notes.](../figures/illustrations/out/81.svg)
+
+**Opening picture.** The treasurer removes a wrong line instead of correcting it. At month end the money does not add up, and nothing in the book says why.
+
 ### 81.1 The problem: A savings group cannot say where 2,500 shillings went
 
 A savings group collects 50,000 shillings from each member every month. It lends 200,000 shillings to one member and pays a 1,500 shilling mobile-money fee. The treasurer types a contribution as 5,000 instead of 50,000, notices, and deletes the line. At month end the mobile-money statement shows 2,500 shillings that the book does not. Nobody can say whether the line was deleted, never typed or typed twice. The question this chapter answers is: how do you record money so that every shilling has a trail, a mistake can be undone without hiding it, a retry cannot pay twice and the books can be checked against the bank?
@@ -1150,6 +1174,10 @@ Each document, such as a receipt, takes its number from one counter for its type
 
 *Needs: Chapter 14 (a cache keeps copies of recent answers), Chapter 81 (document numbers from one counter) and Chapter F5 (a database keeps records you can look up). You will meet: tenant, tenant context, tenancy model, noisy neighbour. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A head teacher sits at her desk and stares, surprised, at a computer screen filled with small portraits of pupils in orange uniforms. Through the window behind the desk, the pupils of her own school stand in the yard in pale blue shirts.](../figures/illustrations/out/82.svg)
+
+**Opening picture.** Her own pupils wear pale blue. The list on her screen is right in every detail, but it belongs to another school.
+
 ### 82.1 The problem: School B opens the results page and sees School A's pupils
 
 A company sells one results system to many schools. The code is shared, the servers are shared and the database is shared. A head teacher at School B opens the pupil list and sees the names of pupils from School A. The database was right: every query filtered by school. The fault was a cache that stored the list under the name `pupil_list`, so the first school to ask filled it and the next school was served that copy. The question this chapter answers is: how do you serve many customers from one system so that none of them can see another's data, slow another down or take another's document numbers?
@@ -1366,6 +1394,10 @@ The model and limits in the table are choices for this example, not rules from a
 
 *Needs: Chapter 8 (a trace shows where a request spent its time), Chapter 11 (a fault-tolerant system plans for failure) and Chapter 64 (a monitor raises an alert when a reading crosses a line). You will meet: service-level objective, runbook, incident commander, post-incident review, rollback, schema migration, change management. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A server room at night, with a moon in the window and a clock at two. Six worried engineers in everyday clothes crowd round one orange machine. All of them reach for it at once, and nobody is looking at anyone else.](../figures/illustrations/out/83.svg)
+
+**Opening picture.** Six engineers, one failing machine, and nobody in charge. Two of them restart it at the same moment, and neither one knows.
+
 ### 83.1 The problem: The payment API fails at 2 a.m. and nobody knows who is in charge
 
 A mobile-money company runs a payment API. At two in the morning a bad release makes one request in three fail. An alert wakes six engineers. All six start looking at logs, two restart servers at the same time, nobody tells the support desk, and the fault lasts almost two hours. The code was not the main problem. The team had no agreed target, no written steps and no named lead. The question this chapter answers is: how do you run a live system so that a failure is noticed fast, handled in order and learned from?
@@ -1580,6 +1612,10 @@ The steps, times and the 2% line are choices for this example, not rules from an
 ## Chapter 84: Testing a design
 
 *Needs: Chapter 77 (a fit criterion gives a number a test can check), Chapter 78 (a design traces back to the need it serves) and Chapter F9 (a test runs part of the code and checks the answer against a known value). You will meet: risk-based testing, test layer, stub, driver, independent expected value, stress test, volume test, golden set, test plan, test report. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A shop assistant behind a wide counter puts a finger on the last of ten bars of soap, set out in two rows of five. Beside them lies a group of nine bars. The customer who is buying the ten watches the count.](../figures/illustrations/out/84.svg)
+
+**Opening picture.** Nine bars earn no discount; ten should. Everything turns on the tenth bar, and that is the one nobody thought to test.
 
 ### 84.1 The problem: Every test passes and the shop still gives the wrong discount
 
@@ -1812,6 +1848,10 @@ The scores, the tolerance and the exit rule are choices for this example, not ru
 
 *Needs: Chapter 77 (an assumption is written down so it can be tested), Chapter 78 (a decision records its alternatives, and a non-goal is stated) and Chapter 84 (a plan names what was not covered). You will meet: design review, review card, walkthrough, firm decision, technical debt, debt register. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A designer points proudly at a large page on the wall. It shows a chain of twelve steps from a small school building to a phone, but four of the steps are torn holes. Three colleagues, two standing and one seated, look at it and smile.](../figures/illustrations/out/85.svg)
+
+**Opening picture.** All three reviewers like the page and nobody mentions the holes. A design can have four of them and still look finished.
+
 ### 85.1 The problem: The design looks fine to everyone and still has four holes
 
 A school asks for a service that sends fee reminders by short message service (SMS). The designer writes a one-page design: a nightly job, one SMS gateway, done. Three colleagues read it and say it looks good. Two months after launch, the bursar asks why parents who use a foreign number get nothing, why nobody planned for a gateway outage, and whether parents can reply. The design never said. The question this chapter answers is: how do you review a design so that the gaps are found before anyone writes code?
@@ -2038,6 +2078,10 @@ The names, the costs and the not-covered list are choices for this example, not 
 
 *Needs: Chapter F3 (text is bytes under an encoding), Chapter 28 (a client asks and a server answers) and Chapter 77 (a requirement names the real constraints of the user). You will meet: Unstructured Supplementary Service Data (USSD), short message service (SMS), navigation map, input validation, error message, low literacy, step count, quick usability test. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At dusk a tired woman sits on the bench of a bus shelter with a bag beside her and frowns at an orange keypad phone in her hand. Across the road a man waits under a street lamp and a minibus passes.](../figures/illustrations/out/86.svg)
+
+**Opening picture.** The day was long, the light is going and the phone has refused without saying why. The screen has to work for her.
+
 ### 86.1 The problem: Eleven key presses to send money, and a dead end
 
 A mobile-money menu takes eleven steps to send a payment, each a key press or a typed entry. At the amount screen, a user who types 50 sees the word Error and nothing else. There is no key to go back and no hint that the lowest amount is 500. The user dials again, and many do not. The question this chapter answers is: how do you design a screen that a tired stranger on a basic phone can finish, and how do you show that a redesign really helped?
@@ -2262,6 +2306,10 @@ The entries are choices for this example, not rules from any operator or standar
 ## Chapter 87: Understanding and changing an existing system
 
 *Needs: Chapter 44 (an outbox saves a row and its message in one transaction), Chapter 78 (a diagram answers one question) and Chapter 84 (a test needs an expected value that does not come from the code). You will meet: legacy system, coupling map, hidden dependency, characterisation test, staged migration, strangler approach, change data capture, parallel run. Time: about 2 hours to read, 1 hour for the lab.*
+
+![In a school office two people are about to lift a table that carries a computer. One sits on a wooden box and points at an orange cable tied to the table leg. Three cables with blank tags run to sockets; the orange one runs through a doorway to a clerk in the next room.](../figures/illustrations/out/87.svg)
+
+**Opening picture.** Three cables were on the list. The fourth, which nobody wrote down, runs to the bursar next door, like the fees report.
 
 ### 87.1 The problem: Nobody knows who reads the results table
 

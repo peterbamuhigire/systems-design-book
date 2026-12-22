@@ -2,6 +2,10 @@
 
 Chapters 47 to 65 design the products people use every day.
 
+![An evening street with lit shops. Five people each use an orange phone: one pays at a kiosk, one talks while walking, one sits and watches a film, one waves to a motorcycle taxi coming along the road, and one buys food at a stall.](../figures/illustrations/out/part6.svg)
+
+**Opening picture.** A ride, a meal, a film, a payment, a call. Each takes one tap here, and each hides a different hard problem.
+
 *The problem.* A product looks simple to its user and is hard underneath. Each chapter finds the one problem that makes its product hard and measures the choice at the heart of the design.
 
 *The ordering principle.* The chapters are grouped by the kind of product, not by difficulty. Read the ones that match your work. They lean on Parts 2 to 5; the "Needs" line of each chapter says where.
@@ -22,6 +26,10 @@ Chapters 47 to 65 design the products people use every day.
 ## Chapter 47: A district community noticeboard feed
 
 *Needs: Chapter 14 (a cache keeps work close to the reader), Chapter 26 (a queue carries work to background workers) and Chapter 45 (one busy key can overload one server). You will meet: fan-out on write, fan-out on read, hybrid feed. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A woman sits on her veranda and reads a phone. Beyond the veranda two neighbours talk on the path, and behind them stand a church with a cross, a mosque with a dome and a minaret, and a row of market stalls.](../figures/illustrations/out/47.svg)
+
+**Opening picture.** Neighbours, church, mosque and market all post notices. Do they reach her page when they are posted, or when she opens it?
 
 ### 47.1 The problem: Each resident's feed must be built when a notice is posted or when the app is opened
 
@@ -230,6 +238,10 @@ Further reading: Adam Silberstein et al., "Feeding Frenzy: Selectively Materiali
 ## Chapter 48: Group chat for market traders' associations
 
 *Needs: Chapter 9 (a message can be sent now and acknowledged later), Chapter 24 (a WebSocket keeps a live connection) and Chapter 44 (an outbox keeps a message until it is sent). You will meet: deduplication, head-of-line blocking, group sequence. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![In a market three traders at separate stalls read phones, and the same white message bubble floats beside each of them. To the right a fourth trader stands behind a brick wall and frowns at a phone. The bubble beside that trader is only a broken outline.](../figures/illustrations/out/48.svg)
+
+**Opening picture.** Three phones have the same message. The fourth trader is behind a wall with no signal. The system must notice the gap and fill it later.
 
 ### 48.1 The problem: Every member must see every message once, in the same order, over a network that guarantees none of that
 
@@ -441,6 +453,10 @@ Further reading: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a 
 ## Chapter 49: A lecture-video platform for universities
 
 *Needs: Chapter 26 (a queue feeds workers), Chapter 40 (a delivery network serves video segments near the viewer) and Chapter 44 (a retried task must be safe to repeat). You will meet: task graph, resumable upload, adaptive bitrate. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Two rooms side by side. On the left a lecturer talks beside a blackboard while a phone on a tripod films. On the right, at night, a student sits by a bunk bed in a hostel and watches the same lecturer on a small phone propped against books.](../figures/illustrations/out/49.svg)
+
+**Opening picture.** One phone records an hour of video. The student’s phone and connection are smaller, so the system must prepare the lecture for them first.
 
 ### 49.1 The problem: A lecture must be uploaded over a poor link, processed quickly and played at a quality the viewer's connection can hold
 
@@ -654,6 +670,10 @@ Further reading: R. Pantos and W. May, RFC 8216, *HTTP Live Streaming*, 2017 (re
 ## Chapter 50: A streaming service for local music
 
 *Needs: Chapter 40 (a delivery network serves files near the listener) and Chapter 49 (media is cut into segments and the player adapts its quality). You will meet: item-to-item similarity, prefetch, storage tiers. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A young woman with earphones sits by a bus window and holds a phone. In the glass ahead of her a singer with a microphone and a man playing a tall drum appear as a faint reflection. Trees and shops pass outside.](../figures/illustrations/out/50.svg)
+
+**Opening picture.** She has just started one song. The service must already have the next one ready, and it may be by someone she has never heard.
 
 ### 50.1 The problem: A listener expects the next song at once, and the service must recommend, prefetch and store sensibly
 
@@ -871,6 +891,10 @@ Further reading: Badrul Sarwar, George Karypis, Joseph Konstan and John Riedl, "
 
 *Needs: Chapter 45 (a ring places keys on nodes), Chapter 46 (an id generator packs time, node and sequence) and Chapter 50 (storage tiers hold what is rarely read). You will meet: shard-aware id, shard map, image variant, hot counter. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Two scenes side by side. On the left a man photographs a plain wooden chair in the yard outside a house. On the right a woman, seen from behind in her own room, looks at the same chair on her phone.](../figures/illustrations/out/51.svg)
+
+**Opening picture.** One used chair, one photo. The listing must reach a buyer across the city quickly, at a size that suits a small screen.
+
 ### 51.1 The problem: Listings must be spread over many databases, photos must fit a phone and one viral listing must not stall its counter
 
 A marketplace lets people sell second-hand goods (phones, furniture, school uniforms, motorcycle parts) by posting a few photos and a price. Buyers scroll a feed of listings on their phones and like the ones they want. Millions of listings must be spread across several databases, photos taken on 12-megapixel phones must reach buyers on mobile data, and a listing that goes viral can collect thousands of likes a second.
@@ -1084,6 +1108,10 @@ Further reading: Instagram Engineering, "Sharding & IDs at Instagram", 2011 (41-
 ## Chapter 52: Matching casual workers with nearby jobs
 
 *Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 44 (a retried action must be safe to repeat). You will meet: geohash, mutual match. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A house painter in the foreground, seen from behind with a brush and a tin of paint, raises a hand. Across the street a woman at the open gate of her house raises her hand in reply.](../figures/illustrations/out/52.svg)
+
+**Opening picture.** The painter wants the work and the employer wants the painter. Both say yes at the same moment, and the service must record one match.
 
 ### 52.1 The problem: Find the workers near a job without measuring everyone, and record a match exactly once
 
@@ -1303,6 +1331,10 @@ Further reading: Gustavo Niemeyer, geohash.org, 2008 (the geohash and its base-3
 
 *Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 42 (a cached answer can be a little old). You will meet: Wilson lower bound, gravity formula, materialised path. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Three farmers stand round a tall maize plant in a field. An extension officer with a notebook points at one of its lowest leaves, which has turned deep yellow while the upper leaves are green.](../figures/illustrations/out/53.svg)
+
+**Opening picture.** Everyone has an answer for the yellow leaf. A good forum puts the best-tested answer first, not the one that was lucky with one vote.
+
 ### 53.1 The problem: Rank answers and questions so that merit, not luck, comes first, and read a long thread cheaply
 
 A forum lets farmers ask questions (why are the maize leaves yellow, which bean seed suits a short rainy season, where to sell tomatoes this week) and get answers from other farmers and from agricultural extension officers. Readers vote answers helpful or not, and comment under answers.
@@ -1519,6 +1551,10 @@ Further reading: Edwin B. Wilson, "Probable Inference, the Law of Succession, an
 
 *Needs: Chapter 22 (an index turns a search into a lookup) and Chapter 26 (a stream carries events to a counting job). You will meet: posting list, Count-Min Sketch, trending word. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Water shoots up from a broken pipe in a hole in a city road and spreads over the surface. Three residents at different places round it each photograph it with a phone.](../figures/illustrations/out/54.svg)
+
+**Opening picture.** Three residents report the same burst pipe. The board must notice that many people are suddenly writing about one thing.
+
 ### 54.1 The problem: Search tens of thousands of posts a day, count words in fixed space and tell a flood from the background
 
 A city council runs a public board where residents report problems in a sentence or two: a burst pipe on a named road, rubbish not collected for a week, a transformer that sparks, a drain blocked before the rains. Staff search the reports, residents add to them, and the council wants to see at once when something new is happening across the city, such as flooding after a storm.
@@ -1729,6 +1765,10 @@ Further reading: Graham Cormode and S. Muthukrishnan, "An Improved Data Stream S
 ## Chapter 55: An online shop's back-to-school flash sale
 
 *Needs: Chapter 37 (a rate limiter protects a hot path), Chapter 44 (a retried action must be safe to repeat) and Chapter 51 (one hot row can be split into several). You will meet: cart hold. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Eight school bags are piled on a table at the front of a shop. Behind the table stands a crowd of parents, and most of them hold up a phone. There are more people than bags.](../figures/illustrations/out/55.svg)
+
+**Opening picture.** Eight bags and a crowd: the online sale in small. Five hundred bags, thousands of parents, and everyone presses Buy at the same second.
 
 ### 55.1 The problem: Sell 500 bags to thousands of buyers in one second without overselling, locking or charging twice
 
@@ -1954,6 +1994,10 @@ Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD 1987 (l
 
 *Needs: Chapter 40 (caches near the viewer), Chapter 45 (placing data across servers) and Chapter 49 (a film stored once in several bitrates). You will meet: predictive fill, steering, shared hot set. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Dusk in a small town. On the left a family of four, seen from behind, watches a film on a small television in a lit room. On the right a man carries three film reels from the open back of a van to a shop, where the shopkeeper waits at the lit door.](../figures/illustrations/out/56.svg)
+
+**Opening picture.** Film reels reach the shop at night, ready for tomorrow's viewers. A film service also fills its local servers overnight.
+
 ### 56.1 The problem: Decide what each region's servers hold tonight and which server each viewer uses
 
 A service streams films made in the region: dramas, comedies and series in five languages. Viewers in each region mostly watch films in their own language, and every week a few new releases take a large share of views. Carrying every stream from one central origin across the backbone at 21:00 is slow and expensive, so the service places servers inside internet providers in each region, with room for a tenth of the catalogue.
@@ -2166,6 +2210,10 @@ Further reading: Erik Nygren, Ramesh Sitaraman and Jennifer Sun, "The Akamai Net
 ## Chapter 57: Booking guesthouses near national parks
 
 *Needs: Chapter 12 (a unique key and a transaction), Chapter 22 (an index finds rows without reading them all) and Chapter 55 (a hold that expires, and a checkout in steps). You will meet: room-night row, availability bitmap, overbooking. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![On the veranda of a guesthouse a woman holds up one key. Two families with suitcases and bags have arrived in the yard and both look at the key. Their cars stand behind them, with dry grassland and hills beyond.](../figures/illustrations/out/57.svg)
+
+**Opening picture.** One key, two families, the same night. The booking site must sell each room once and tell the second family before they travel.
 
 ### 57.1 The problem: Sell each room-night once, search thousands of rooms fast and decide how far to overbook
 
@@ -2384,6 +2432,10 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 
 *Needs: Chapter 26 (a queue carries work to background workers) and Chapter 37 (a rate limit caps what one client may send). You will meet: verdict, resource limit, fair-share queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At midnight a student sits at a desk behind an open laptop. A cable runs from the laptop to a closed glass box with an orange frame. Inside the box a small wind-up robot, which stands for the program, pushes at the glass.](../figures/illustrations/out/58.svg)
+
+**Opening picture.** The student's program runs inside a closed box. It may loop forever or look for the answers, but it cannot reach anything outside.
+
 ### 58.1 The problem: Judge untrusted student code safely and keep the queue fair before a deadline
 
 A computer science department wants students to practise programming between lectures. Lecturers post small problems with hidden tests; students submit programs and get a verdict within seconds. The night before an assignment is due, hundreds of students submit at once, and a few resubmit again and again.
@@ -2592,6 +2644,10 @@ Further reading: Szymon Wasik, Maciej Antczak, Jan Badura, Artur Laskowski and T
 
 *Needs: Chapter 40 (caching and stale copies), Chapter 51 (user uploads) and Chapter 54 (a ranking built from many small counts). You will meet: revision keyframe, escape-first rendering, TF-IDF, capped applause. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a freshly mended road a community reporter writes in an orange notebook while a road worker, one hand on a shovel, points at the smooth new surface. Beyond them a minibus comes along the road past houses and trees.](../figures/illustrations/out/59.svg)
+
+**Opening picture.** One worker, one mended road, one page of notes. The story will change many times before it is published, and each version matters.
+
 ### 59.1 The problem: Keep every revision, publish safely and suggest related stories
 
 A platform helps community reporters (teachers, health workers, youth groups) publish local news: a road finally repaired, a clinic's new opening hours, a school's exam results. Writers draft in the browser and edit their stories many times; editors compare versions before publishing; readers clap for stories they value and get suggestions for related ones.
@@ -2798,6 +2854,10 @@ Further reading: OWASP, "Cross Site Scripting Prevention Cheat Sheet", cheatshee
 ## Chapter 60: A shared editor for district planning documents
 
 *Needs: Chapter 19 (replication and conflicts), Chapter 24 (pushing updates to clients) and Chapter 48 (ordering messages from several senders). You will meet: operational transformation, sequence conflict-free replicated data type (CRDT), tombstone. Time: about 2 hours to read, 1 hour for the lab.*
+
+![Two offices with the walls cut away and hills between them. On the left three officers write on one large orange plan on a table. On the right, in a small office far off, a fourth officer writes on a copy of the same plan.](../figures/illustrations/out/60.svg)
+
+**Opening picture.** Three officers change the plan here and a fourth changes a copy far away. In the end, both must say the same thing.
 
 ### 60.1 The problem: Let officers edit one plan together, including offline, and end with the same text
 
@@ -3015,6 +3075,10 @@ Further reading: C. A. Ellis and S. J. Gibbs, "Concurrency Control in Groupware 
 
 *Needs: Chapter 21 (splitting data by key), Chapter 43 (who may do what) and Chapter 49 (resuming transfers). You will meet: content-defined chunking, chunk hash, inherited permission. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A health-centre clerk stands at the open side of a records room and hands a single orange page to a helmeted motorcycle rider outside. Behind the clerk, rows of thick registers stay on their shelf.](../figures/illustrations/out/61.svg)
+
+**Opening picture.** Only one page changed, so only one page travels. The thick registers can stay on the shelf.
+
 ### 61.1 The problem: Send little over a metered link, store shared content once and change access safely
 
 Health centres in a district keep their registers, monthly reports and scanned forms in shared folders. Each centre's folders sync to the district office over a slow, metered link that drops several times a day. Records officers edit a 2 MB register by adding a few lines, and every centre holds a copy of the same national guidelines. Staff move between centres, and patients' files must be open only to the staff who care for them.
@@ -3223,6 +3287,10 @@ Further reading: Athicha Muthitacharoen, Benjie Chen and David Mazières, "A Low
 ## Chapter 62: A route planner for motorcycle-taxi deliveries
 
 *Needs: Chapter 4 (graphs and indexes) and Chapter 52 (matching riders to jobs). You will meet: map tile, Dijkstra's algorithm, A\* search, admissible estimate. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A helmeted motorcycle rider with a parcel box stops at a fork, one foot on the ground. The road straight ahead is jammed with cars in both directions. The rider looks at the other road, a clear orange lane that runs up to the hills.](../figures/illustrations/out/62.svg)
+
+**Opening picture.** One road is jammed and the other is clear. A good route planner sees the jam in time and offers the faster way.
 
 ### 62.1 The problem: Show a city map on little data, find the fastest route and change it when a road jams
 
@@ -3450,6 +3518,10 @@ Further reading: Peter Hart, Nils Nilsson and Bertram Raphael, "A Formal Basis f
 
 *Needs: Chapter 19 (replication), Chapter 26 (queues) and Chapter 34 (logs and partitions). You will meet: in-sync replica set, clean election, minimum in-sync size. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Three clerks sit at three desks, one behind another. Each has an open orange ledger with the same new entry in the same place. The nearest clerk looks up from the ledger and nods to a messenger who waits with a slip.](../figures/illustrations/out/63.svg)
+
+**Opening picture.** The nod comes only when all three books hold the entry. If one book is lost, the other two still have it.
+
 ### 63.1 The problem: Never lose a settlement message that the queue has acknowledged
 
 When a customer of one mobile-money provider sends money to a customer of another, the two providers owe each other. Every such transfer becomes a settlement message on a queue; each day the settlement engine adds them up and the providers settle the balance through the bank. A message lost from the queue is money nobody accounts for.
@@ -3670,6 +3742,10 @@ Further reading: Apache Kafka documentation, "Replication" in the design section
 ## Chapter 64: Monitoring and alerting for a mobile network's cell towers
 
 *Needs: Chapters 10 (windows), 26 (queues) and 36 (time-series storage). You will meet: delta-of-delta timestamp, rollup, hold period, alert hysteresis. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A technician with a tool bag climbs a red-earth path to a fenced phone tower beside an orange generator hut on a hilltop. Far below in the valley, an operator in a small control room watches screens with charts.](../figures/illustrations/out/64.svg)
+
+**Opening picture.** The control room knows the tower only by its readings. It must be sure the fault is real before it sends someone up the hill.
 
 ### 64.1 The problem: Keep ten thousand readings a second and alert only on real faults
 
@@ -3895,6 +3971,10 @@ Further reading: Tuomas Pelkonen and others, "Gorilla: A Fast, Scalable, In-Memo
 ## Chapter 65: A community voice-chat and call-in platform
 
 *Needs: Chapter 24 (real-time connections), Chapter 45 (placement) and Chapter 49 (streaming). You will meet: spill placement, selective forwarding unit, mixing server, mesh call. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![In the middle a radio presenter with headphones speaks into an orange microphone. Around the studio people listen on phones: a cook in a kitchen, passengers in a minibus taxi, and two farmers in a field.](../figures/illustrations/out/65.svg)
+
+**Opening picture.** One voice, many listeners. Each new listener adds a little to the bill, so the platform must send the voice cheaply.
 
 ### 65.1 The problem: Carry live voice to thousands of listeners without a bill that grows with speakers times listeners
 

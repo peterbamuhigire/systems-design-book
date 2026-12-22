@@ -12,7 +12,7 @@ First edition, version 1.0.0, December 2026.
 
 **Suggested citation.** Bamuhigire, P. (2026). *Systems Design by Doing*. systemsdesignbook.com.
 
-**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for editing and checking the text and the labs, drawing the diagrams and charts, typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
+**About how this book was made.** Peter Bamuhigire is the author of this book. He planned it, wrote and directed its content, and reviewed and approved every chapter, lab and figure. He is responsible for any errors. AI tools were used under his direction for editing and checking the text and the labs, drawing the diagrams, the charts and the opening pictures, typesetting, arranging content and producing some of the images. The images made this way are credited as such. AI tools are not authors of this book.
 
 **Contact.** peter@techguypeter.com · systemsdesignbook.com
 

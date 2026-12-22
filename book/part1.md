@@ -2,6 +2,10 @@
 
 Chapters 1 to 11 build the vocabulary of performance, consistency and failure that every later part uses.
 
+![Two views of one roadside food stall with a striped awning. On the left one cook serves three customers from an orange pot. On the right the stall is longer, four cooks work behind it and a line of ten people bends back into the distance.](../figures/illustrations/out/part1.svg)
+
+**Opening picture.** One pot and one cook are enough for three customers. A long line needs more hands, a bigger pot and a way to see who is waiting.
+
 *The problem.* A system that works for ten users can fail for ten thousand, and you cannot say how or why without agreed words and a way to measure.
 
 *The ordering principle.* The chapters move from how a system grows (1 to 2), to what it must give up when it is spread across machines (3 to 4 and 7), to how it protects itself (5, 6, 9 and 11), to how you see it working (8 and 10). Read them in order.
@@ -20,6 +24,10 @@ Chapters 1 to 11 build the vocabulary of performance, consistency and failure th
 ## Chapter 1: Scalability
 
 *Needs: nothing (Part 0 helps if a word below is new). You will meet: performance, scalability, contention, coherence, the Universal Scalability Law, bottleneck. Time: about 2 hours to read, 1 hour for the lab.*
+
+![Nine cooks are squeezed shoulder to shoulder behind an orange kitchen hatch, their arms crossing in front of one another. Full plates of food wait on the shelf. A waiter stands outside with an empty tray.](../figures/illustrations/out/1.svg)
+
+**Opening picture.** Each extra cook should help, yet all need the same small space. Past a certain number, less food comes out. Threads in a server can jam the same way.
 
 ### 1.1 The problem: Adding workers made a busy system slower
 
@@ -297,6 +305,10 @@ Further reading: Neil J. Gunther, *Guerrilla Capacity Planning*, Springer, 2007.
 ## Chapter 2: Latency vs throughput
 
 *Needs: Chapter 1 (the idea of a bottleneck: the weakest tier sets throughput). You will meet: latency, throughput, capacity, utilisation, percentile, Little's Law, tail amplification, coordinated omission, load shedding. Time: about 2 hours to read, 1 to 2 hours for the lab.*
+
+![Inside a fuel-station shop a cashier serves calmly at one till on the left. A line of nine customers holding phones stretches back from it. The last, a man in an orange shirt nearest to us, looks along the line. Fuel pumps stand outside the window.](../figures/illustrations/out/2.svg)
+
+**Opening picture.** Nothing is broken and the till never stops. Yet the last customer, phone in hand, still waits behind everyone else.
 
 ### 2.1 The problem: A server below its limit can still make customers wait
 
@@ -625,6 +637,10 @@ Further reading: Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", *Com
 
 *Needs: Chapter 1 (workers that must agree cost throughput). You will meet: the CAP (consistency, availability, partition tolerance) theorem, consistency, availability, partition tolerance, CP (consistent under partition) systems, AP (available under partition) systems, majority quorum, last writer wins, PACELC (partition: availability or consistency; else latency or consistency). Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![On a Mbarara roadside a woman frowns at her phone while a helmeted motorcycle taxi rider waits near her. Behind them an open trench holds a thick cable that has been cut in two, its thin strands showing at both ends.](../figures/illustrations/out/3.svg)
+
+**Opening picture.** A free rider and a waiting passenger. With the cable cut, the app must either refuse the ride or accept it without being sure.
+
 ### 3.1 The problem: A cut cable forces a choice between answering and being right
 
 A boda-boda ride app stores each rider's status (available, on a trip, offline) on three servers in two data centres, one in Kampala and one in Mbarara. One afternoon the fibre link between them is cut. A passenger in Mbarara requests a ride, and the app tries to mark the nearest rider as "on a trip".
@@ -872,6 +888,10 @@ Further reading: Seth Gilbert and Nancy Lynch, "Brewer's conjecture and the feas
 ## Chapter 4: ACID transactions
 
 *Needs: Chapter F5 (tables, rows and basic SQL); Chapter 3 (nodes that must agree). You will meet: ACID (four transaction guarantees), atomicity, ACID consistency, isolation, durability, write-ahead log. Time: about 2 hours to read, 1 hour for the lab.*
+
+![In a dim savings co-operative office, a teller behind a counter holds a few banknotes in mid-air between two empty trays. He and a waiting woman look up at the hanging lamp, which has just gone dark.](../figures/illustrations/out/4.svg)
+
+**Opening picture.** The money has left one tray and not reached the other when the lights fail. A transaction must never let the work stop here.
 
 ### 4.1 The problem: A crash or a race can destroy money in a bank app
 
@@ -1151,6 +1171,10 @@ Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Re
 ## Chapter 5: Rate limiting
 
 *Needs: Chapter 2 (latency and throughput limits); Chapter 4 (a read then a write loses updates). You will meet: rate limiting, quota, spike arrest, fixed window counter, sliding log, sliding window counter, token bucket, leaky bucket. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A guard stands at a narrow gate in a wall. Children in pale blue uniforms crowd through the gap, while three children from another school, in maroon, wait at the side behind the raised hand of the guard.](../figures/illustrations/out/5.svg)
+
+**Opening picture.** One school pours through the narrow gate at once. The others are held at the side, though the gate was meant to be shared fairly.
 
 ### 5.1 The problem: One school's burst crowded out the others at a boundary
 
@@ -1437,6 +1461,10 @@ Further reading: Cloudflare engineering blog, "How we built rate limiting capabl
 
 *Needs: Chapter 4 (atomicity: a change happens fully or not at all); Chapter 5 (the rate-limit response and Retry-After). You should know what a Hypertext Transfer Protocol (HTTP) request and response look like. You will meet: idempotency, idempotency key, offset pagination, cursor pagination. Time: about 2 hours to read, 1.5 hours for the lab.*
 
+![A mother sits on a bench under a mango tree and looks with worry at the phone in her hand. Behind her, through the office window of a school, a bursar sits beside an open cash box.](../figures/illustrations/out/6.svg)
+
+**Opening picture.** Her phone has heard nothing back. The school may already have the money, so a second try must not make her pay twice.
+
 ### 6.1 The problem: A lost response charges a parent twice and paging shows the same payment twice
 
 A parent pays 50,000 shillings of school fees from a mobile app. The request reaches the server and her mobile-money wallet is debited, but the phone loses signal before the response arrives. The app sees a timeout and does what most clients do: it retries. She pays twice.
@@ -1684,6 +1712,10 @@ Further reading: Stripe API documentation, "Idempotent requests". RFC 9110, *HTT
 ## Chapter 7: Strong vs eventual consistency
 
 *Needs: Chapter 3 (the choice between consistency and availability during a partition). You will meet: strong consistency, eventual consistency, session guarantees, replication lag, quorum, gossip. Time: about 2 hours to read, 1 hour for the lab.*
+
+![A maize trader stands beside a full, tall sack in a market and frowns at the phone in her hand. Far behind her, a painter is still putting new colour on a blank board at another stall.](../figures/illustrations/out/7.svg)
+
+**Opening picture.** She saved a new price, but the page still shows the old one. The change is on its way to a copy that has not caught up.
 
 ### 7.1 The problem: A price saved a moment ago still reads back as the old one
 
@@ -1941,6 +1973,10 @@ Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's highly available ke
 ## Chapter 8: Distributed tracing
 
 *Needs: Chapter 2 (latency is service time plus waiting). You will meet: trace, span, context propagation, waterfall, total time, self time, critical path, sampling, head-based sampling, tail-based sampling. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Five people stand along an office corridor and pass one small parcel from hand to hand. The third holds it now. Each person looks only at their own hands, and nobody looks along the line.](../figures/illustrations/out/8.svg)
+
+**Opening picture.** Each of the five says their own part was quick. Nobody is watching the parcel all the way from the first hand to the last.
 
 ### 8.1 The problem: Every team's dashboard is green and the purchase still takes 412 ms
 
@@ -2217,6 +2253,10 @@ Further reading: Benjamin Sigelman et al., "Dapper, a large-scale distributed sy
 
 *Needs: Chapter 2 (waiting grows sharply as load nears capacity). You will meet: synchronous communication, asynchronous communication, message queue. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At a bus stop table a worried clerk holds a telephone handset to one ear and keeps a paper ticket back in the other hand. A traveller reaches out for the ticket, more travellers wait behind, and a bus stands ready.](../figures/illustrations/out/9.svg)
+
+**Opening picture.** The seat is free and the bus is waiting. Yet no ticket changes hands until a silent telephone answers.
+
 ### 9.1 The problem: A five-minute SMS outage failed 600 bookings that did not need the SMS yet
 
 A bus company's booking service calls a short message service (SMS) provider to send the ticket before it tells the passenger "booked". One evening the SMS provider goes down for five minutes. For those five minutes, every booking fails. The company loses 600 bookings because a ticket message could not be sent at that moment.
@@ -2472,6 +2512,10 @@ Further reading: Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*
 
 *Needs: Chapter 9 (a queue holds a backlog while a consumer is slow or down). You will meet: batch processing, stream processing, event time, processing time, tumbling window, sliding window, session window, watermark, late event, allowed lateness, Lambda architecture, Kappa architecture. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A dispatcher sits at an open book beside a road, pen in hand, with a clock on the table. Three motorcycles pass a raised gate close together. The dispatcher looks up at one more rider, far behind the rest, who is only now coming over a hill.](../figures/illustrations/out/10.svg)
+
+**Opening picture.** Close the count now and it misses the rider still on the hill. Wait for that rider and the count comes late.
+
 ### 10.1 The problem: A live count must choose between waiting for stragglers and being current
 
 A boda-boda ride app shows dispatchers "trips started in the last 10 seconds" for each area of the city, counted from events sent by riders' phones. Some phones are on slow networks; a few lose coverage and send their events a minute later. The dashboard must decide, for each 10-second window, when to stop waiting and publish the count.
@@ -2716,6 +2760,10 @@ Further reading: Tyler Akidau et al., "The Dataflow Model", *Proceedings of the 
 ## Chapter 11: Fault tolerance
 
 *Needs: Chapter 2 (load and waiting); Chapter 9 (queues and timeouts). You will meet: fault, failure, exponential backoff, jitter, circuit breaker, redundancy. Time: about 2 hours to read, 1.5 hours for the lab.*
+
+![A door in the front of an office has opened only a little and an attendant holds up a hand in the gap. People press in from both sides and from the front, two with phones in their hands, and nobody can pass.](../figures/illustrations/out/11.svg)
+
+**Opening picture.** Everybody who was turned away has come back at the same moment, so nobody gets through. Apps that all try again together do this to a database.
 
 ### 11.1 The problem: Retries turned a three-second blip into a long outage
 

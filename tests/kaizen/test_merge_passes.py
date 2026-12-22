@@ -29,3 +29,11 @@ def test_merge_stamps_orders_and_replaces(tmp_path):
 def test_unknown_figure_is_refused():
     with pytest.raises(SystemExit):
         merge_passes.merge([], [row("Figure 99.9")], {}, "2026-12-22")
+
+
+def test_an_opening_picture_keeps_its_own_label(tmp_path):
+    a = tmp_path / "a.svg"
+    a.write_bytes(b"x")
+    files = {"Opening picture 5": a}
+    rows = merge_passes.merge([], [row("Opening picture 5")], files, "2026-12-22")
+    assert [r["label"] for r in rows] == ["Opening picture 5"]

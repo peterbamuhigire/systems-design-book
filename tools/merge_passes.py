@@ -20,7 +20,7 @@ def merge(old, new, files, today):
     """Return the rows of old with those of new put in, in the order label, pass."""
     rows = {(r["label"], r["pass"]): r for r in old}
     for r in new:
-        r = dict(r, label=r["label"] if r["label"].startswith("Figure ") else "Figure " + r["label"])
+        r = dict(r, label=r["label"] if r["label"].startswith(("Figure ", "Opening picture ")) else "Figure " + r["label"])
         if r["label"] not in files:
             raise SystemExit(f"{r['label']}: not in the register")
         r.update(date=today, sha256=digest(files[r["label"]]))

@@ -2,6 +2,10 @@
 
 Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is built from.
 
+![On open ground beside a half-built brick wall, a builder holds up an orange block with four square holes and studies it. A second builder bends to set down another block in a spaced row. Every block has a different shape. Both wear hard hats.](../figures/illustrations/out/part2.svg)
+
+**Opening picture.** Before the wall goes higher, look at each block by itself. Ask what it is good for and what it will cost.
+
 *The problem.* One database on one machine is simple, and it stops being enough. Each block in this part answers one way that a single machine runs out of room, speed or safety.
 
 *The ordering principle.* The blocks follow the path of a request, from the data store and its layout, to copies of the data, to the layers in front of it, to the queues beside it. Read Chapters 12 to 14 in order; the rest can follow your interest.
@@ -20,6 +24,10 @@ Chapters 12 to 26 apply the vocabulary of Part 1 to the parts every system is bu
 ## Chapter 12: Databases
 
 *Needs: Chapter 2 (latency is service time plus waiting) and Chapter 4 (a transaction is all or nothing). You will meet: database page, full table scan, B-tree index, query planner, selectivity, online transaction processing (OLTP), online analytical processing (OLAP), row store, column store, dictionary encoding. Time: about 2 hours to read, 1 hour for the lab.*
+
+![In a records room lined with files, a woman on a step stool draws one bright file from a high shelf. Behind her a man lifts a large box on to a stack of others.](../figures/illustrations/out/12.svg)
+
+**Opening picture.** One clerk needs a single file. The other needs a little from every box. No one way to arrange the shelves suits them both.
 
 ### 12.1 The problem: One table serves a lookup and a report badly
 
@@ -262,6 +270,10 @@ Further reading: Patricia Selinger et al., "Access Path Selection in a Relationa
 
 *Needs: Chapter 1 (capacity and bottlenecks) and Chapter 2 (latency rises steeply near full utilisation). You will meet: vertical scaling, horizontal scaling, blast radius, fleet sizing, autoscaling, scheduled scaling. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a market yard an old lorry stands under a load of sacks far too high for it. Beside it is a line of equal handcarts, each with the same two sacks. A worker pushes one more cart up to the end of the line.](../figures/illustrations/out/13.svg)
+
+**Opening picture.** One lorry can carry only so much. Small carts can join one at a time as the load grows, and a system can add servers in the same way.
+
 ### 13.1 The problem: Salary day doubles the load in one minute
 
 A mobile-money platform handles about 300 transactions a second at night and 1,500 through a normal afternoon. On salary day, at 17:00, employers' payroll runs land in millions of wallets at once, and load doubles to 3,000 a second within a minute.
@@ -485,6 +497,10 @@ Further reading: Luiz André Barroso, Urs Hölzle and Parthasarathy Ranganathan,
 ## Chapter 14: Caching
 
 *Needs: Chapter 2 (latency is service time plus waiting) and Chapter 12 (a database reads pages from disk). You will meet: hit ratio, popularity skew, eviction policy, least recently used (LRU), least frequently used (LFU), first in, first out (FIFO) eviction, the optimal policy (OPT), scan pollution, time to live (TTL), invalidation, write-through, cache-aside. Time: about 2 hours to read, 1 hour for the lab.*
+
+![A long booking office. At the near end a clerk serves a traveller at a window and touches one of five bright slips pinned beside it. At the far end of the empty room, small with distance, stands a full filing cabinet.](../figures/illustrations/out/14.svg)
+
+**Opening picture.** The fares people ask for most are pinned beside the window. For any other fare, the clerk must walk to the cabinet at the far end.
 
 ### 14.1 The problem: Every fare search pays for a 20 ms database read
 
@@ -754,6 +770,10 @@ Further reading: László Bélády, "A study of replacement algorithms for a vir
 
 *Needs: Chapter 14 (a cache keeps hot data in memory and its hit ratio sets latency). You will meet: cache partitioning, hash function, modulo hashing, consistent hashing, virtual node. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Four people around a long table carry bundles of cards between five equal boxes. Four boxes are plain and full. The fifth, brightly coloured, has just been set down and is nearly empty.](../figures/illustrations/out/15.svg)
+
+**Opening picture.** The rule for sorting counts the boxes. Add a fifth box and most cards must change places, just as most saved records do when a fifth server joins.
+
 ### 15.1 The problem: Adding one cache server moves four keys in five
 
 Every time a subscriber identity module (SIM) card is used to open a mobile-money wallet, the operator checks its registration record. The records are cached across four cache servers, and each server holds a quarter of them. To decide which server holds a SIM's record, the code takes a hash of the SIM number and divides by four: the remainder picks the server.
@@ -987,6 +1007,10 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees: Dist
 
 *Needs: Chapter 2 (queues grow without limit as load reaches full capacity) and Chapter 13 (a fleet of machines shares the load). You will meet: load balancer, round robin, least connections, power of two choices, sticky routing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A public hall with ten service counters in a row. Nine have two people waiting. At the tenth, brightly painted, a clerk holds a stamp that has come apart, and the queue bends round and stretches across the whole hall.](../figures/illustrations/out/16.svg)
+
+**Opening picture.** Every counter gets an equal share of people, as ten servers might. One clerk has a broken stamp and works at half speed, so that queue keeps growing.
+
 ### 16.1 The problem: A fair balancer sends a failing server its full share
 
 Banks, SIM-card shops and mobile-money agents verify national ID numbers against a fleet of ten servers. A load balancer in front hands each check to a server, in turn. One morning a disk starts failing on one server, and it slows to half speed. Its dashboard still shows it as healthy. Within an hour, one check in ten takes over a minute, and agents queue customers out of the door.
@@ -1207,6 +1231,10 @@ Further reading: Michael Mitzenmacher, "The Power of Two Choices in Randomized L
 ## Chapter 17: SQL vs NoSQL
 
 *Needs: Chapter 4 (a transaction is all or nothing) and Chapter 12 (the access pattern decides the layout). You will meet: relational model, normalisation, NoSQL, document store, key-value database, wide-column store, graph store, denormalisation, schema. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A farmer stands between two tall shelves with a basket of maize and an open sack of coffee. On the left shelf one large card is tied by strings to three smaller cards, and those to eight more. The right shelf is packed with thick folders, all with the same blue label.](../figures/illustrations/out/17.svg)
+
+**Opening picture.** On the left, the cooperative's card is written once and strings lead to it. On the right, every folder carries its own copy.
 
 ### 17.1 The problem: A cooperative changes its name and the two designs part ways
 
@@ -1440,6 +1468,10 @@ Further reading: E. F. Codd, "A Relational Model of Data for Large Shared Data B
 
 *Needs: Chapter 2 (a server queues work when it is busy), Chapter 12 (an index turns a scan into a lookup) and Chapter 14 (a cache answers repeat reads). You will meet: connection pool, read replica, read-your-writes. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a school yard a clerk works at one desk under a tree, with a line of twelve parents stretching away from it. In front, two pairs of helpers carry two empty orange desks towards the clerk.](../figures/illustrations/out/18.svg)
+
+**Opening picture.** One desk cannot serve everyone on the first day of term. More desks will help only if each one hears about every payment.
+
 ### 18.1 The problem: Term starts, and one database cannot answer everyone
 
 A school-fees platform lets parents check what they owe and pay by mobile money. For most of the term it is quiet. On the first days of term, parents in every district check balances and pay at once. The peak is 2,400 balance checks and 300 payments a second, against one database that can serve 1,500 queries a second.
@@ -1667,6 +1699,10 @@ Further reading: Douglas Terry et al., "Session Guarantees for Weakly Consistent
 ## Chapter 19: Data replication
 
 *Needs: Chapter 3 (a system that stays up may serve old data), Chapter 4 (a committed transaction must survive a crash) and Chapter 18 (a replica applies the primary's log). You will meet: replication, leader, follower, asynchronous replication, synchronous replication, semi-synchronous replication, failover, split brain, fencing, multi-leader replication, leaderless replication. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![At the window of a small branch office a teller, with an open ledger beside her, hands a receipt to a member on the veranda. On the road in front a courier in a helmet rides away with a closed orange ledger strapped behind him.](../figures/illustrations/out/19.svg)
+
+**Opening picture.** The member has the receipt, but the copy of the ledger is only now leaving. If the branch burns first, what proves the deposit?
 
 ### 19.1 The problem: A receipt was printed, and the branch server burned
 
@@ -1912,6 +1948,10 @@ Further reading: Diego Ongaro and John Ousterhout, "In Search of an Understandab
 
 *Needs: Chapter 11 (a part that fails must not stop the system) and Chapter 19 (a replica is a copy that follows a log). You will meet: backup, exclusive-or (XOR) parity, erasure coding, failure domain. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a hospital store room a technician in a white coat draws one orange disk out of a tall rack that holds well over a hundred others, leaving a dark gap. A new disk waits on a trolley, and a nurse passes the open door.](../figures/illustrations/out/20.svg)
+
+**Opening picture.** One disk has died and the rest carry on. The hospital must lose nothing except the price of a new one.
+
 ### 20.1 The problem: Disks fail every month, and no patient's history may go
 
 A regional referral hospital keeps its patient records, scans and laboratory results on 1,800 disks. Disks fail: a few dozen a year at this size. Each failure must cost nothing but a replacement disk; no patient's history may be lost.
@@ -2154,6 +2194,10 @@ Further reading: David Patterson, Garth Gibson and Randy Katz, "A Case for Redun
 
 *Needs: Chapter 15 (a hash ring places keys on nodes) and Chapter 18 (replicas divide reads, never writes). You will meet: sharding, shard key, hash placement, range placement, scatter-gather, compound key. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A health-insurance clerk in a blue head wrap sorts claim forms into a wall cabinet of twenty pigeonholes. Two of them are packed with orange forms that spill out and down to the floor. The other eighteen hold a few white forms or none.](../figures/illustrations/out/21.svg)
+
+**Opening picture.** Each pigeonhole takes the claims of one district. Two districts hold almost half of the members, so two holes overflow while the others wait.
+
 ### 21.1 The problem: Two districts hold half the members, and an outbreak hits one
 
 A national health-insurance scheme pays clinics for treating its members. Every visit becomes a claim: written once, checked, paid, and read whenever the member or the clinic asks. The claims database has outgrown one machine, and Chapter 18 showed why replicas will not save it: the load is writes.
@@ -2369,6 +2413,10 @@ Further reading: Atul Adya et al., "Slicer: Auto-Sharding for Datacenter Applica
 ## Chapter 22: Database indexing
 
 *Needs: Chapter 12 (an index turns a scan into a search). You will meet: composite index, covering index, hash index, inverted index. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![On a country road a traffic officer in a pale vest bends to look at the blank plate on the front of a stopped car and holds an orange tablet. The driver waits at the wheel, on the right-hand side of the car. A minibus passes on the far side of the road.](../figures/illustrations/out/22.svg)
+
+**Opening picture.** One plate among a million. The officer expects the answer in under a second, while the driver waits.
 
 ### 22.1 The problem: A roadside check must find one plate among a million
 
@@ -2589,6 +2637,10 @@ Further reading: Rudolf Bayer and Edward McCreight, the 1972 paper in *Acta Info
 ## Chapter 23: Proxy servers
 
 *Needs: Chapter 14 (a cache saves repeated work, and the hit ratio measures it) and Chapter 16 (a load balancer spreads requests over servers). You will meet: reverse proxy, forward proxy, Cache-Control, cache key, thundering herd, request coalescing, stale-if-error. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![At a university gate a porter hands a printed list to a student. Two other students already read the same list, and more copies lie on a small table. In his other hand the porter keeps a sealed orange envelope, on the side of the open gate.](../figures/illustrations/out/23.svg)
+
+**Opening picture.** The porter gives everyone the same public list. A sealed envelope belongs to one student, so he takes each one inside separately.
 
 ### 23.1 The problem: Results day must not hand one student another's marks
 
@@ -2822,6 +2874,10 @@ Further reading: Roy Fielding, Mark Nottingham and Julian Reschke (eds.), RFC 91
 
 *Needs: Chapter 2 (latency and throughput are measured, and a percentile describes the slow end) and Chapter 16 (a load balancer decides which server takes a connection). You will meet: short polling, long polling, server-sent events, WebSocket, WebSocket frame, heartbeat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a coffee exporter's room three buyers follow an online auction, two on phones and one on a laptop. One of them picks up a bean. On the long table in front of them stands an orange tray of pale green, unroasted coffee beans. Full sacks of coffee lean against the wall.](../figures/illustrations/out/24.svg)
+
+**Opening picture.** The beans stay still while their price moves. A buyer who sees it two seconds late bids against a price that has already gone.
+
 ### 24.1 The problem: A buyer who sees the price two seconds late bids against a price that is gone
 
 A coffee exchange runs its weekly auction online. Lots of graded coffee come up one after another, and 500 buyers from exporters and roasters watch the price of each lot move as bids arrive, a hundred or so changes in ten minutes. A buyer who sees a price two seconds late bids against a price that is already gone.
@@ -3048,6 +3104,10 @@ Further reading: Ian Fette and Alexey Melnikov, RFC 6455, "The WebSocket Protoco
 ## Chapter 25: API gateway
 
 *Needs: Chapter 5 (a rate limiter protects a service from one caller), Chapter 11 (timeouts and isolation limit a failure) and Chapter 23 (a reverse proxy is one front door). You will meet: API gateway, gateway aggregation, bulkhead. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A government office hall. Four callers with papers stand in a line at one long reception desk, where a woman checks the first caller's card. Behind her are three closed office doors, each with a different picture sign, and nobody is waiting at them.](../figures/illustrations/out/25.svg)
+
+**Opening picture.** Every caller stops at one desk first. The desk checks who they are, and each of the three offices behind it can get on with its own work.
 
 ### 25.1 The problem: Every service checking keys and limits its own way fails in its own way
 
@@ -3291,6 +3351,10 @@ Further reading: Sam Newman, *Building Microservices*, second edition, O'Reilly,
 ## Chapter 26: Message queues
 
 *Needs: Chapter 6 (a repeated request must be safe), Chapter 9 (a queue lets work wait for a slow or failed consumer) and Chapter 11 (a failure must be contained). You will meet: visibility timeout, at-least-once delivery, idempotent consumer, poison message, dead-letter queue. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![At sunrise a woman sits on a bench on a clinic veranda and frowns at her phone. Three message bubbles, all exactly alike, rise from it. Behind her a nurse opens the clinic door, and the sun comes up over the hills.](../figures/illustrations/out/26.svg)
+
+**Opening picture.** The same reminder arrives three times before the clinic opens. A queue may hand out one job more than once, and the patient sees every copy.
 
 ### 26.1 The problem: A reminder sent three times costs the clinics their patients' trust
 

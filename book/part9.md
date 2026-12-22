@@ -2,6 +2,10 @@
 
 Parts 1 to 8 teach the building blocks, the worked designs and the habits of professional practice. This part covers three kinds of system that the earlier parts touch only at the edges.
 
+![A traveller with a bag and a stick stands on a hill where a path divides in three. One way crosses a river on stepping stones, the first of them orange. One crosses a wooden bridge to a village. The third climbs into mist.](../figures/illustrations/out/part9.svg)
+
+**Opening picture.** Stones to cross one at a time, a bridge to the place that was meant, and a track that ends in mist.
+
 *The problem.* Builders are asked for business flows that take many steps and may stop half way, for search that finds what a person meant, and for products that call a language model.
 
 *The ordering principle.* The chapters can be read in any order, but each names what it needs from earlier chapters. They run from the most exact (steps that must be undone) to the least (text that a model produces).
@@ -19,6 +23,10 @@ Parts 1 to 8 teach the building blocks, the worked designs and the habits of pro
 ## Chapter 88: Long-running workflows and sagas
 
 *Needs: Chapter 6 (an idempotency key makes a retry safe), Chapter 11 (a retry needs a limit) and Chapter 27 (a saga is a business action in local steps with an undo for each). You will meet: long-running workflow, visible status, step key, unknown outcome, attempt limit, reversing entry. Time: about 2 hours to read, 1 hour for the lab.*
+
+![Outside her house a woman holds one bundle of banknotes while a messenger in a helmet hands her an identical second bundle, picked out in orange. The messenger who brought the first bundle rides away on a motorcycle. On a small table a phone shows a cross.](../figures/illustrations/out/88.svg)
+
+**Opening picture.** The first loan had arrived, but her phone said it had failed, so she asked again. The messengers stand for the two payments.
 
 ### 88.1 The problem: The loan is paid out and the customer is told it failed
 
@@ -259,6 +267,10 @@ The entries are choices for this example, not rules.
 
 *Needs: Chapter 22 (an index trades space for speed), Chapter 38 (a trie answers prefix questions) and Chapter F10 (arithmetic and estimates). You will meet: ranking, stop word, recall at k, precision at k, vector search, hybrid search. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A pharmacist in a white coat stands at a counter and frowns at a laptop whose search page is empty. Behind him tall shelves hold rows of medicine boxes with blank labels, and the one orange box stands at eye level.](../figures/illustrations/out/89.svg)
+
+**Opening picture.** One letter is missing from the name, so the search finds nothing. The box is on the shelf behind him, in plain sight.
+
 ### 89.1 The problem: The pharmacist types the name and the product is not found
 
 A pharmacy keeps a catalogue of 2,000 products. A pharmacist types "paracetamol 500" and expects "Paracetamol tablets 500 mg" at the top. A slow search reads all 2,000 names for every query. A bare search that shows any product with either word returns 290 products and leaves the right one among them. Another pharmacist makes a typo, "paracetmol", and the search shows nothing, so the pharmacist thinks the product is out of stock. The question this chapter answers is: how do you find what a person meant, fast, and how do you measure that you did?
@@ -476,6 +488,10 @@ The entries are choices for this example, not rules.
 ## Chapter 90: Systems that use a language model
 
 *Needs: Chapter 79 (a program that reads text is an actor with limits), Chapter 84 (a golden set checks output that differs from run to run) and Chapter 89 (retrieval finds the text an answer is built from). You will meet: language model, prompt injection, cost per task, step cap, spend cap. Time: about 2 hours to read, 1 hour for the lab.*
+
+![In a pharmacy a smiling clerk reads an orange note pinned to a large medicine box while writing on the price tag that hangs from it. Through the open door behind, the supplier who brought the boxes walks away.](../figures/illustrations/out/90.svg)
+
+**Opening picture.** The clerk obeys a note the supplier pinned to the box. The clerk stands for the assistant, the note for one line in a description.
 
 ### 90.1 The problem: The assistant obeys a line in a product description
 

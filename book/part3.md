@@ -2,6 +2,10 @@
 
 Chapters 27 to 30 step back from single components to the shape of a whole system.
 
+![In a site office an architect points a pencil at a table model. Three small buildings on the model are joined by orange paths. A site foreman in a hard hat, holding a rolled drawing, looks on from the other side.](../figures/illustrations/out/part3.svg)
+
+**Opening picture.** Three buildings could stand anywhere. The paths between them decide how the site will work, and they are cheap to move on a model.
+
 *The problem.* Blocks alone do not tell you how many separate programs to build, where they run, or how they talk. That choice is costly to reverse.
 
 *The ordering principle.* The chapters go from how the parts talk (27 and 28), to where the code runs (29), to how it is split (30). Read Chapter 27 after Chapter 26, since events ride on queues; Chapters 28 to 30 can follow your interest.
@@ -20,6 +24,10 @@ Chapters 27 to 30 step back from single components to the shape of a whole syste
 ## Chapter 27: Event-driven architecture
 
 *Needs: Chapter 4 (a log keeps changes in order and can be replayed), Chapter 6 (a repeated request must be safe) and Chapter 26 (a queue delivers at least once). You will meet: event, event log, read model, saga, compensating step, orchestration, choreography, replay, snapshot. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![At a parcel office counter a tied parcel waits beside a clerk. The sender, with a receipt in hand, turns to look at a motorcycle-taxi stand. Its bench is empty, two helmets hang from the beam and there is no motorcycle.](../figures/illustrations/out/27.svg)
+
+**Opening picture.** The sender has paid, but there is no rider to take the parcel. If none comes, the money must find its way back.
 
 ### 27.1 The problem: A parcel is paid for and no rider is free
 
@@ -261,6 +269,10 @@ Further reading: Hector Garcia-Molina and Kenneth Salem, "Sagas", SIGMOD, 1987. 
 
 *Needs: Chapter 2 (Little's Law links rate, wait and work in progress) and Chapter 16 (a load balancer spreads requests over servers). You will meet: tier, thread pool, event loop, peer to peer, tit-for-tat. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![In a classroom with laptops on the desks, two pupils pass a heavy open box of books from one to the other. A third pupil holds out both hands for it next. Two more pupils work at laptops, and the teacher watches from the board.](../figures/illustrations/out/28.svg)
+
+**Opening picture.** One teacher handing books to every pupil would take all morning. When pupils pass them along, each one who has books helps to serve the rest.
+
 ### 28.1 The problem: One small server must serve a class and send it 200 MB
 
 A secondary school runs an e-library on one small server: students search the catalogue and open book pages during lessons. At the start of term the whole class also needs a 200 MB pack of textbooks on their laptops, and the school's Wi-Fi server can send only 20 megabits a second.
@@ -490,6 +502,10 @@ Further reading: James Kurose and Keith Ross, *Computer Networking: A Top-Down A
 ## Chapter 29: Serverless architecture
 
 *Needs: Chapter 2 (a percentile shows what the slowest requests wait) and Chapter 13 (scaling out adds machines as load grows). You will meet: function as a service, cold start, warm instance, provisioned instance. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![At night a man sits at a table by a lamp and holds a keypad phone. Through his open window, across the dark town, an office block stands with every window dark except one, which has just lit up.](../figures/illustrations/out/29.svg)
+
+**Opening picture.** At night nobody keeps the office lit. The first caller waits while someone wakes and finds the light, and that wait is the price of an empty office.
 
 ### 29.1 The problem: A member dialling at 3 a.m. waits almost a second
 
@@ -721,6 +737,10 @@ Further reading: Eric Jonas et al., "Cloud Programming Simplified: A Berkeley Vi
 ## Chapter 30: Microservices architecture
 
 *Needs: Chapter 8 (a trace follows one request across services), Chapter 11 (a circuit breaker stops calls to a failing service), Chapter 16 (a load balancer spreads requests over instances) and Chapter 25 (a bulkhead limits what one dependency can use). You will meet: microservice, service registry, service discovery, fallback, failure isolation. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A farmer stands in a maize field and holds up a phone. Below the field a winding path runs away to the hills, past twelve small huts. Beside each hut one messenger in an orange shirt walks with an envelope.](../figures/illustrations/out/30.svg)
+
+**Opening picture.** One question now passes through a dozen hands. Every messenger must know where to find the next, and if one is missing the answer never comes back.
 
 ### 30.1 The problem: A farmer's question now crosses a dozen services
 

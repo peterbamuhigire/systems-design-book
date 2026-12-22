@@ -2,6 +2,10 @@
 
 This part is for readers who are new to computers, to programming or to how software is built. If you already work as a developer, skip to Chapter 1 and return when a word or a sum is new.
 
+![A woman sits at a wooden table in a yard under a mango tree. Her finger rests on an orange circle, the first of a chain of simple shapes joined by arrows on a long sheet of paper. A laptop stands open beside the sheet.](../figures/illustrations/out/part0.svg)
+
+**Opening picture.** Start at the first shape and follow the line. Each idea in this part needs only the ones before it.
+
 *The problem.* Every later chapter takes a few ideas for granted: what a system is, how a computer does its work, how a message crosses the internet, and how to read a little Python and a little maths.
 
 *The ordering principle.* The chapters run from the idea of a system, to the machine, to the network, to the data, to your tools, to the code, to the sums. Each one needs only the ones before it.
@@ -20,6 +24,10 @@ This part is for readers who are new to computers, to programming or to how soft
 ## Chapter F1: What a system is
 
 *Needs: nothing. You will meet: system, boundary, component, input, output, flow, interface, feedback loop, failure. Time: about 1 hour to read, 30 minutes for the lab.*
+
+![In a small Ugandan shop a woman and an older shopkeeper stand on either side of the counter. Each frowns at a phone: hers a smartphone, his a keypad phone. A bag of sugar and a loaf of bread wait on the counter between them.](../figures/illustrations/out/f1.svg)
+
+**Opening picture.** One sale, two phones. Neither the customer nor the shopkeeper can tell whether the money has moved, so the sugar and bread wait.
 
 ### F1.1 The problem: A payment that leaves the sender's phone can still fail somewhere she cannot see
 
@@ -224,6 +232,10 @@ Further reading: Chapter 11 on fault tolerance and the second half of Chapter 9 
 
 *Needs: Chapter F1 (a system has parts, a boundary and failures). You will meet: lifecycle, stakeholder, requirement, testable requirement, quality attribute, target, decision record, essential complexity, accidental complexity. Time: about 1.5 hours to read, 45 minutes for the lab.*
 
+![Inside a school office a bursar sits at her desk and looks at a screen that has stopped halfway, with an hourglass on it. Through the wide window behind the desk a line of parents waits outside, each holding up a phone.](../figures/illustrations/out/f2.svg)
+
+**Opening picture.** Hundreds of parents try to pay in the same hour, and the page is slow. Nobody ever agreed how fast "quick" had to be.
+
 ### F2.1 The problem: A client who says "make it nice" cannot say when the work is done
 
 A school asks a small team to build a way for parents to pay fees by phone. The bursar writes five wishes on a sheet. Payment should be quick. It must not lose anybody's money. Parents should get proof. It should work on the last day of term. The school should see an up-to-date list.
@@ -425,6 +437,10 @@ Further reading: Chapters 77 and 78 for the full method, and the review checklis
 ## Chapter F3: How a computer does work
 
 *Needs: Chapter F1 (a system has parts, flows and failures); Chapter F2 (a quality is a number with a target). You will meet: processor, core, memory, disk, cache, bit, byte, hexadecimal, latency, UTF-8, thread, race condition, lock. Time: about 2 hours to read, 1 hour for the lab.*
+
+![Behind a shop counter a woman and a man reach into the same open till drawer at the same moment. Both look up at the one display above it, and the man taps its edge.](../figures/illustrations/out/f3.svg)
+
+**Opening picture.** Both cashiers read the same total, and each adds one sale to it. The drawer gains two sales, but the display will remember only one.
 
 ### F3.1 The problem: A computer is fast at some things and very slow at others
 
@@ -639,6 +655,10 @@ Further reading: Chapter 4 on transactions and Chapter 14 on caching.
 ## Chapter F4: How the internet carries a request
 
 *Needs: Chapter F1 (a system has parts and flows); Chapter F3 (latency and bytes). You will meet: client, server, Internet Protocol (IP) address, port, Domain Name System (DNS), Transmission Control Protocol (TCP), Transport Layer Security (TLS), HyperText Transfer Protocol (HTTP), method, header, status code, JSON. Time: about 2 hours to read, 1 hour for the lab.*
+
+![A father sits on a wooden bench on the veranda of his home with a school bag beside him. He holds up a phone that shows only an empty circle. Far away, a phone mast stands on a hill.](../figures/illustrations/out/f4.svg)
+
+**Opening picture.** The circle turns and says nothing. The fault could be here, at the mast or at the school, and each needs a different answer.
 
 ### F4.1 The problem: A parent taps "check balance" and the page does not load
 
@@ -867,6 +887,10 @@ Further reading: Chapter 5 on rate limiting and Chapter 6 on API design.
 
 *Needs: Chapter F1 (a system has parts and flows); Chapter F4 (a client asks a server). You will meet: table, row, column, primary key, foreign key, SQL, query, join, transaction, minor unit. Time: about 2 hours to read, 1 hour for the lab.*
 
+![Six people are gathered round a table outdoors, near a mango tree. At the left the treasurer, an older woman, writes in a large open ledger. One of the five members points at the page while the others watch and wait.](../figures/illustrations/out/f5.svg)
+
+**Opening picture.** Every deposit is in the book, a page for each member. Yet asking who has paid the least means adding up five pages by hand.
+
 ### F5.1 The problem: A savings group cannot say who has paid the least
 
 A chama is a savings group. Five members each put money in every week. The treasurer keeps a paper ledger, a page for each member and a line for each deposit. At the end of the month, the group asks who has paid the least. The treasurer adds up five pages by hand and makes a mistake on the third.
@@ -1085,6 +1109,10 @@ Further reading: Chapter 4 on transactions and Chapter 12 on databases.
 
 *Needs: nothing from the book. You need a computer and an internet connection once, to install and to clone. You will meet: terminal, path, folder, Python interpreter, Git, repository, commit, virtual environment. Time: about 2 hours to read and set up, 30 minutes for the lab.*
 
+![A learner stands at a tidy workbench with an open laptop on it. The laptop shows broken lines of dark red and a cross. Tools hang on a board above the bench. She reaches up to one hook that has nothing on it, only the painted outline of the missing spanner.](../figures/illustrations/out/f6.svg)
+
+**Opening picture.** The bench is clear and the laptop is on, but one tool is not on its hook. Until it is, the work cannot start.
+
 ### F6.1 The problem: The code works for the author and fails for you
 
 You follow a book that has a lab. You type the command and see "command not found", or "no such file", or a wall of red text. The code is fine. Your machine is not set up the way the author's was. A workshop with no tools on the hooks and no clear bench cannot make anything.
@@ -1289,6 +1317,10 @@ Further reading: Chapter F7 on reading Python and Chapter F9 on running the labs
 ## Chapter F7: Python 1: first programs
 
 *Needs: Chapter F6, a working terminal and Python. You will meet: value, variable, type, list, dictionary, function, loop, exception, traceback. Time: about 3 hours to read and practise, 45 minutes for the lab.*
+
+![At an open market a trader stands behind heaps of tomatoes, onions and beans and writes in a small notebook. A customer with an empty basket stands in front of the table and waits.](../figures/illustrations/out/f7.svg)
+
+**Opening picture.** Every price is in the notebook, and every morning she works through it by hand. The customer waits while she does.
 
 ### F7.1 The problem: A trader's price list needs a program, and the first error looks like a wall
 
@@ -1572,6 +1604,10 @@ Further reading: Chapter F8 on the Python that the labs use.
 
 *Needs: Chapter F7. You will meet: comprehension, module, class, context manager, seed, hash table, queue, heap, big-O. Time: about 3 hours to read and practise, 45 minutes for the lab.*
 
+![A young woman leans over a wooden workbench and lays the last of twelve different hand tools in a neat row. The row runs from a hammer to a spanner. An open laptop stands at the end of the bench.](../figures/illustrations/out/f8.svg)
+
+**Opening picture.** Each tool is small and does one job. Together they look like a lot, but a learner can know all twelve in an afternoon.
+
 ### F8.1 The problem: The labs use a dozen Python habits that a first course skips
 
 You open a lab and the code has things you have not seen: a list built in one line, a line that begins `if __name__`, a `with` block, a `random` seed, a `deque`. Each is small. Together they look like a second language, and a reader who does not know them stops reading the code and starts copying it.
@@ -1793,6 +1829,10 @@ Further reading: Chapter F9 on running the labs and Chapter 2 on queues and load
 
 *Needs: Chapters F6, F7 and F8. You will meet: option, reproducible, test, evidence record, NOT ASSESSED. Time: about 2 hours to read and practise, 30 minutes for the lab.*
 
+![A young man sits at a desk behind an open laptop. He holds up a scrap of paper with one scribbled line on it and turns his head, puzzled, towards a calendar on the side wall.](../figures/illustrations/out/f9.svg)
+
+**Opening picture.** A week later, one scribbled line is all that is left. It does not say what was run, what came out or which code it used.
+
 ### F9.1 The problem: You ran the lab, and nobody can tell what you ran
 
 You run a lab. A page of numbers scrolls past, and you think it worked. A week later you want to tell a colleague what you found, or check that a change did not break anything. You cannot remember which command you typed, which numbers mattered, or which version of the code you used. Your note says "it worked".
@@ -2010,6 +2050,10 @@ Further reading: Chapter F10 on the maths that the book uses and Chapter 84 on d
 ## Chapter F10: The maths in this book
 
 *Needs: Chapters F3, F7, F8 and F9. You will meet: average, median, percentile, power, logarithm, probability, independent events, rate, Little's Law, estimate. Time: about 4 hours to read and practise, 45 minutes for the lab.*
+
+![A service hall with a row of windows along the back wall. Nineteen people walk away to the door on the right. In front, in a row of empty chairs, one tired woman in an orange dress still sits under the wall clock, holding a blank slip.](../figures/illustrations/out/f10.svg)
+
+**Opening picture.** Nineteen people were served quickly and one was not. The average speaks for the nineteen, so it hides the one still in the chair.
 
 ### F10.1 The problem: The average says the service is fine, and the users say it is not
 

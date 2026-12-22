@@ -2,6 +2,10 @@
 
 Chapters 31 to 34 go inside one component and design it in code.
 
+![A watchmaker sits at a bench with a magnifier strapped over one eye. Tweezers hold a small orange wheel above an open clock full of larger wheels. The dial, with marks and no figures, leans beside it.](../figures/illustrations/out/part4.svg)
+
+**Opening picture.** From outside the clock looks finished. Whether it keeps time depends on one small wheel and how it meets its neighbours.
+
 *The problem.* A design that reads well can still break when two things happen at once, or when a rule changes. Code is where those breaks show.
 
 *The ordering principle.* The chapters rise in difficulty: classes and a race (31), data structures and what they cost (32), rules that must hold after every change (33), and many threads or machines acting at once (34). Read Chapter 31 first; Chapter 34 builds on Chapters 19, 21, 26 and 27.
@@ -20,6 +24,10 @@ Chapters 31 to 34 go inside one component and design it in code.
 ## Chapter 31: A taxi park with bays for buses, minibuses and boda-bodas
 
 *Needs: Chapter 4 (a conditional write makes check and act one step), Chapter F3 (a race and a lock) and Chapter F8 (classes and heaps). You will meet: strategy pattern, first fit, best fit, check-then-act. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A taxi park seen from the gate. Four minibuses are parked and one bay between them is empty. A driver waits on each side while two attendants, who do not look at each other, both point at the same empty bay.](../figures/illustrations/out/31.svg)
+
+**Opening picture.** Two attendants send two minibuses to the same empty bay. Each is sure that the bay is free.
 
 ### 31.1 The problem: Two attendants can send two vehicles to the same bay
 
@@ -267,6 +275,10 @@ Further reading: Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, *D
 
 *Needs: Chapter 4 (a transaction moves data from one valid state to another). You will meet: net balance, largest-remainder method, greedy settlement, invariant. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![Eight members of a savings group sit on chairs in a circle in a hall. Two pairs of neighbours pass large coins from hand to hand. One member checks a phone, and the others look on.](../figures/illustrations/out/32.svg)
+
+**Opening picture.** Eight members shared many costs, but only a few coins need to move. The skill is to settle every debt with the fewest payments.
+
 ### 32.1 The problem: Splits must add up to the shilling, and settling must need few transfers
 
 A savings group of eight members keeps its accounts in a phone app. Members pay for shared things (hall hire for the meeting, a contribution to a member's family funeral, transport to visit a project) and each expense is split among the members it was for. At the end of the season the app tells everyone who pays whom, and members send the money by mobile money, paying a fee on each transfer.
@@ -495,6 +507,10 @@ Further reading: Tom Verhoeff, "Settling Multiple Debts Efficiently: An Invitati
 
 *Needs: nothing earlier; knowing how the chess pieces move helps. You will meet: Forsyth-Edwards Notation (FEN), pseudo-legal move, perft, perft divide. Time: about 1.5 hours to read, 1.5 hours for the lab.*
 
+![Two pupils sit on either side of a chessboard. The pupil with the white pieces holds up one pawn, and an arbiter leans over the table to look at it. The other pupil watches, and a phone lies beside the board.](../figures/illustrations/out/33.svg)
+
+**Opening picture.** The white pawn may take the black one that has just passed it, but only on this move. A rule used so rarely is easy to get wrong.
+
 ### 33.1 The problem: One illegal move accepted can decide a game wrongly
 
 A schools' chess league runs its games through a phone app. Players enter each move; the app accepts it only if it is legal, keeps the game record, and declares checkmate or stalemate. Arbiters settle disputes from the app's record, so a validator that accepts one illegal move, or refuses one legal move, decides games wrongly.
@@ -700,6 +716,10 @@ Further reading: Chess Programming Wiki, "Perft" and "Perft Results" (the publis
 ## Chapter 34: A distributed log for mobile-money transaction events
 
 *Needs: Chapter 19 (a partition is replicated on several brokers), Chapter 21 (a key decides which shard holds a record), Chapter 26 (a queue deletes a message once it is consumed) and Chapter 27 (an event log keeps events and can replay them). You will meet: partitioned log, partition, offset, retention, consumer group, rebalance, hot key. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A long desk holds six open ledgers in a row. Three clerks behind it read at different places: one at the first ledger, one at the third and one at the fifth. At the right end a woman sets down the newest ledger, which has an orange cover.](../figures/illustrations/out/34.svg)
+
+**Opening picture.** Each ledger stands for a batch of money events. New ones join only at the end, and every reader keeps a separate place.
 
 ### 34.1 The problem: Many readers need the same events, in order, and again after a fix
 

@@ -2,6 +2,10 @@
 
 Chapters 35 to 46 design whole services, one problem at a time.
 
+![A town junction seen from above. A school, a post office with a large envelope shape on its front, a bank with columns and an open market stand round a roundabout with an orange island. Minibuses, cars, a lorry and motorcycles keep left as people walk between the buildings.](../figures/illustrations/out/part5.svg)
+
+**Opening picture.** Every trip across town meets the same junction. Services are like that too: different buildings, the same few hard problems in the middle.
+
 *The problem.* Real services meet the same hard problems again and again: making identifiers, limiting traffic, finding things fast, spreading load, storing data across machines, caching under pressure, signing people in and keeping money correct when machines fail.
 
 *The ordering principle.* The chapters stand alone, so read them in the order that suits you. Each starts from a requirement, chooses a design and runs a lab that shows where the obvious design breaks. Chapters 36 and 37 tie most closely to the earlier parts on queues and limiters, and Chapter 45 explains the hashing that Chapter 37 mentions.
@@ -21,6 +25,10 @@ Chapters 35 to 46 design whole services, one problem at a time.
 ## Chapter 35: A short-link and note-sharing service for SMS campaigns
 
 *Needs: Chapter 5 (a limiter slows anyone who tries many guesses) and Chapter 14 (a cache keeps the hot items and evicts the rest). You will meet: Base62, birthday estimate, lazy expiry, sweep. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Outside a village clinic a health worker hands a short orange slip to an older woman seated on a bench. From the health worker's other hand hangs a paper strip so long that it trails away in waves along the ground.](../figures/illustrations/out/35.svg)
+
+**Opening picture.** A long web address could fill the message. A short code leaves room for the words and still leads to the same page.
 
 ### 35.1 The problem: A web address can use up most of one SMS
 
@@ -263,6 +271,10 @@ Further reading: Alex Xu, *System Design Interview: An Insider's Guide*, 2020, t
 
 *Needs: Chapter 9 (a queue lets a fast sender and a slow receiver work at their own speeds), Chapter 11 (a failure can be retried or routed around) and Chapter 26 (a queue holds messages until a worker takes them). You will meet: fan-out, priority queue, circuit breaker, starvation. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A farmer with a hoe looks up at a dark storm cloud coming from the left. On the path behind, four runners jog in a line, each with a white slip. A fifth runner in an orange shirt sprints past them.](../figures/illustrations/out/36.svg)
+
+**Opening picture.** The runners in line carry the day's prices. The storm warning cannot wait its turn, so it needs a way past them.
+
 ### 36.1 The problem: A storm warning must overtake 100,000 prices, survive an outage and respect STOP
 
 Farmers subscribe by short message (SMS) to the alerts they want: rain and storm warnings for their district, and the day's prices for their crops at nearby markets. Every morning the system sends prices to 100,000 farmers. Some mornings the weather service issues a storm warning that must reach a district within minutes, while the prices are still going out. SMS providers accept a limited number of messages a second, fail some of them, and sometimes go down altogether.
@@ -493,6 +505,10 @@ Further reading: Michael T. Nygard, *Release It!*, second edition, Pragmatic Boo
 
 *Needs: Chapter 4 (a lock or a transaction makes a read and a write one step) and Chapter 5 (a limiter counts requests per key in a window). You will meet: quota, spike arrest, lost update, atomic increment, home node, fail open. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A hall with four open doors, one doorkeeper beside each. All four look at a single tally board with an orange frame that stands in the middle of the floor. It carries eight chalk strokes. A visitor waits in each of the two far doorways.](../figures/illustrations/out/37.svg)
+
+**Opening picture.** Four doorkeepers, one count. If each must walk to the board before letting anyone in, every visitor waits.
+
 ### 37.1 The problem: Four gateway nodes must agree on one count without slowing every session
 
 An Unstructured Supplementary Service Data (USSD) gateway connects phones dialling a short code (balance checks, mobile-money menus, voting) to the services behind it. Scripts on a few phones can open sessions in a tight loop and starve everyone else, so the gateway allows each phone number 10 sessions a minute. The gateway runs on four nodes, and a request can land on any of them.
@@ -717,6 +733,10 @@ Further reading: the Redis documentation for INCR, including its rate-limiter pa
 
 *Needs: Chapter 14 (a cache keeps answers close to where they are asked) and Chapter F8 (big-O: how work grows with the size of a list). You will meet: trie, decay, half-life, debouncing. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A pharmacist in a white coat holds one finger over a laptop keyboard. Five medicine boxes with blank labels stand in a row on the counter, and the first is orange. A customer on the near side looks at them.](../figures/illustrations/out/38.svg)
+
+**Opening picture.** A few letters typed, five likely medicines offered. The one that most people want this season comes first.
+
 ### 38.1 The problem: Suggest the five likeliest medicines after a few letters, even on a slow connection
 
 A pharmacy app looks up medicines from the national list as the pharmacist types: after three or four letters it should offer the five names most likely wanted, quickly, on a slow connection. Popularity changes with the seasons: in a malaria season, artemether combinations are looked up far more often than in the dry months.
@@ -931,6 +951,10 @@ Further reading: Donald E. Knuth, *The Art of Computer Programming, Volume 3: So
 
 *Needs: Chapter 6 (an idempotency key makes a request safe to resend), Chapter 11 (retries can multiply load) and Chapter 16 (ways to choose a back end). You will meet: health check, keep-alive, Nagle's algorithm. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A busy hall with four service counters. The third, in orange, is empty and an upturned chair stands on it. Clerks serve people at the other three. In front, a guide points two arrivals with envelopes towards the open counters, and another man is already on his way there.](../figures/illustrations/out/39.svg)
+
+**Opening picture.** The counters stand for the portal's servers. When one closes, the guide must notice and send people on, with every return filed once.
+
 ### 39.1 The problem: Keep filings flowing, and neither lost nor doubled, while back ends fail
 
 On the last day for filing returns, a revenue authority's portal gets more traffic in a few hours than in the rest of the month. Back-end servers will fail during that day: one crashes and restarts, another slows down as its disk fills. The load balancer in front decides whether taxpayers notice, and, for the request that files a return, whether a return is lost or filed twice.
@@ -1144,6 +1168,10 @@ Further reading: RFC 9110, *HTTP Semantics*, 2022, section 9.2.2 (idempotent met
 ## Chapter 40: A video-lesson delivery network for rural schools
 
 *Needs: Chapter 14 (a cache keeps popular answers close, and each copy has a time to live) and Chapter 23 (a proxy caches replies and joins identical requests). You will meet: edge cache, origin shield, stale-while-revalidate, conditional request. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Seen from the back of a rural classroom, seven pupils at benches and their teacher watch a lesson on a wall screen. Through a wide opening on the right a road leads to a district office, where an orange server box stands on the veranda. A cable runs from it to the classroom.](../figures/illustrations/out/40.svg)
+
+**Opening picture.** The lesson was made far away in the capital. A copy kept in the box at the district office reaches this class quickly.
 
 ### 40.1 The problem: Stream lessons to 200 schools over one slow, costly link, and keep them correct
 
@@ -1360,6 +1388,10 @@ Further reading: RFC 9111, *HTTP Caching*, 2022. RFC 5861, *HTTP Cache-Control E
 ## Chapter 41: A key-value store for SIM-card registrations
 
 *Needs: Chapter 3 (the consistency, availability, partition tolerance (CAP) theorem), Chapter 7 (replicas and quorums), Chapter 17 (key-value databases) and Chapter 19 (replication). You will meet: quorum, hinted handoff, read repair, anti-entropy, Merkle tree. Time: about 2 hours to read, 1 hour for the lab.*
+
+![At a market table under an umbrella a registration agent holds up a blank identity card in one hand and a small orange SIM card in the other. The customer stands at the end of the table and watches. A phone lies between them.](../figures/illustrations/out/41.svg)
+
+**Opening picture.** The agent ties one tiny SIM card to one identity card. That small record must survive even when a machine fails.
 
 ### 41.1 The problem: Keep every SIM registration readable and never lose one while machines fail
 
@@ -1579,6 +1611,10 @@ Further reading: Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Ke
 
 *Needs: Chapter 14 (a cache keeps popular answers close, and each copy has a time to live) and Chapter 23 (identical requests can share one fetch). You will meet: cache stampede, early refresh, cache penetration, Bloom filter, cache avalanche. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![A teacher pins the first sheet to a noticeboard on a school wall. The clock above the board shows ten. A large crowd of candidates in school shirts presses in from both sides, and all of them look at the sheet.](../figures/illustrations/out/42.svg)
+
+**Opening picture.** Ten o’clock, one sheet and everyone at once. A results database meets the same crowd when its cache fails.
+
 ### 42.1 The problem: Keep the database alive at 10:00 when three cache failures each send a flood
 
 At 10:00 the examinations board publishes results for 600,000 candidates. Within minutes, candidates, parents, schools and newspapers ask for individual results, school lists and the national summary. A cache in front of the results database takes most of the load; but on results day caches fail in three particular ways, each of which sends a flood to the database at the worst moment. The question: how do we protect the results database when a cache fails in the first minutes of results day?
@@ -1795,6 +1831,10 @@ Further reading: Andrea Vattani, Flavio Chierichetti and Keegan Lowenstein, "Opt
 ## Chapter 43: Login for a mobile-banking app
 
 *Needs: Chapter 5 (a limiter caps how often one caller may try) and Chapter 25 (a gateway checks a signed token). You will meet: salt, access token, refresh token, token rotation, one-time code. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![Inside a bus a passenger who is about to get off stops and pulls out an empty pocket, looking worried. On the seat behind lies the lost phone, its screen dark. Another passenger looks out of the window and has not noticed.](../figures/illustrations/out/43.svg)
+
+**Opening picture.** The pocket is empty and the phone is on the seat. The owner’s bank must make sure that a thief gains little by finding it.
 
 ### 43.1 The problem: Make a stolen database, phone, token or guessed PIN worth as little as possible
 
@@ -2039,6 +2079,10 @@ Further reading: RFC 6238, *TOTP: Time-Based One-Time Password Algorithm*, 2011.
 
 *Needs: Chapter 11 (a failure can be retried or routed around), Chapter 26 (a queue holds messages until a worker takes them) and Chapter 27 (events tell other services that something happened). You will meet: outbox, fencing token, back-pressure, hedged request. Time: about 2 hours to read, 1 hour for the lab.*
 
+![A mobile-money agent stands in a small wooden kiosk and counts banknotes while a customer waits at the counter. Two identical printed slips hang over the counter edge. One is torn off and the other is still coming out of the printer.](../figures/illustrations/out/44.svg)
+
+**Opening picture.** One payment, two identical slips. The agent is busy counting, so nobody has yet seen that the message went out twice.
+
 ### 44.1 The problem: Four quiet failures can lose, repeat, stall or slow a money transaction
 
 Thousands of agents in shops take cash in and pay cash out for customers' mobile wallets. Each transaction is recorded in the ledger and announced to other systems: short message (SMS) receipts, agents' commissions, fraud checks. A settlement worker squares agents' accounts every half-minute. Notifications queue for an SMS gateway; balance lookups go to replicas.
@@ -2257,6 +2301,10 @@ Further reading: Chris Richardson, *Microservices Patterns*, Manning, 2018, on t
 
 *Needs: Chapter 15 (a hash ring places keys on servers), Chapter 21 (sharding splits data across machines by a key) and Chapter 41 (replicas sit on a hash ring). You will meet: consistent-hash ring, bounded loads. Time: about 1.5 hours to read, 1 hour for the lab.*
 
+![At night a man types into the keypad of an electricity meter on the wall of a house. He reads the token from the phone in his other hand. A girl beside him holds a torch, and its beam lights the meter.](../figures/illustrations/out/45.svg)
+
+**Opening picture.** The token on the phone works in this meter only. The purchase had to reach the one server that knows it.
+
 ### 45.1 The problem: Adding or losing a token server must move as few meters as possible
 
 Customers top up prepaid electricity meters by mobile money and receive a 20-digit token to type into the meter. Each meter's state (credit, tariff band, the last token number issued) lives on one of eight token servers; each purchase must go to the server that holds its meter. The utility will add servers as customers grow, and servers will fail. In both cases as few meters as possible should change server, because each move means copying state and risking a duplicate token. The question: how do we add or lose a server and move as few meters as possible?
@@ -2463,6 +2511,10 @@ Further reading: David Karger et al., "Consistent Hashing and Random Trees", STO
 ## Chapter 46: A receipt-number generator for tax e-receipts
 
 *Needs: Chapter 4 (a transaction makes a read and a write one step) and Chapter 37 (an atomic increment stops two callers taking one number). You will meet: time-based ID, machine number, clock step. Time: about 1.5 hours to read, 1 hour for the lab.*
+
+![A shopkeeper sits at a table on her shop veranda and writes in a receipt book by hand. The till beside her shows a crossed-out signal. Across the street three more shopkeepers sit outside their shops and write in books of their own.](../figures/illustrations/out/46.svg)
+
+**Opening picture.** With no network, each shop fills its own receipt book. Nobody can ask the others which numbers they have used.
 
 ### 46.1 The problem: Every receipt needs a unique number, even on a till that is offline for hours
 
