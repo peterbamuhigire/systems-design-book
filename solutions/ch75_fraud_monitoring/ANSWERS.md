@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Monitor at three levels: inputs (PSI per feature, missing values, skew checks from Chapter 72), outputs (alert volume, score distribution, calibration as labels arrive) and outcomes (recall and losses by fraud kind and by report date, with label maturity shown), plus fraud reported by customers that the model missed, which is the earliest outcome signal. Alarm on outcomes, investigate on drift. Retrain on a schedule using the freshest labels, check each retrain through the Chapter 71 registry and Chapter 74 shadow comparison, and when performance falls for one fraud kind, look for the feature that changed meaning, not only for more data.
+
+## Write your own
+
+10. A good answer contains: (a) three signals, with the delay before each is known; (b) an alarm limit tried on real or invented figures; (c) a named person and a first step, with unfinished weeks marked as such.
+
+    Sample: a farm watches feed used each day (input), eggs collected each day (output) and bad eggs returned within two weeks of sale (outcome). It sells 600 eggs a week. Feed and eggs stay level for four weeks. Returns are 12, 12, 30 and, so far, 15: 2%, 2%, 5% and 2.5%. With a limit of 4% the alarm rings for week 3 only, and neither other signal moved. Week 4 is only half reported, so it is not good news yet. The storekeeper checks the store's temperature first.
+
+    The common mistake is to read the newest week as an improvement when its reports have not all arrived.

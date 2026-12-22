@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Make every run a function of recorded inputs: versioned data snapshot (hash, including order), config, code commit, environment and seed; log each run append-only with its outputs and metrics. Promote through a registry with automatic checks (validation on matured labels, calibration, slices, a margin judged over several seeds or with a confidence interval) and a human sign-off for production; keep the previous version deployable so rollback is one step; and rebuild the champion from its record now and then to prove the record is complete.
+
+## Write your own
+
+10. A good answer contains: (a) the data with its date and order, the version of the method and any setting; (b) a rule with a measured margin, checked on more than one month; (c) the old version kept, with one step to return to it.
+
+    Sample: the stock report needs the stock sheet exported on 30 November (412 rows, sorted by item code), price list 7 and formula sheet 3. A colleague rebuilds 8,460,000 shillings exactly. A hand count gives 8,400,000, so version 3 is out by 60,000, or 0.71%. Version 4 gives 8,395,000, out by 5,000, or 0.06%. The rule: replace the old version if the error falls by at least 0.5 points in each of three months. November passes with 0.65 points; wait for two more, and keep version 3 ready.
+
+    The common mistake is to replace the old version after one good month, which may be luck.

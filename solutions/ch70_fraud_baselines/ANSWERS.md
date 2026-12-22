@@ -3,7 +3,7 @@
 ## Lab steps
 
 - **Step 2.** On test days 30 to 44 (103 frauds), each scorer at its own cheapest threshold (friction 500): the analyst's rules reach PR-AUC 0.055, catch 86 frauds and flag 1,229 honest transactions, costing 1,509,800; scoring by amount against the sender's usual amount alone reaches PR-AUC 0.020 and costs 2,970,700 (69 caught, 3,890 honest flagged); logistic regression reaches PR-AUC 0.561 and costs 234,800 (97 caught, 280 honest flagged). The model earns its complexity: it costs about a sixth of the rules.
-- **Step 3.** Platt scaling is fitted on days 30 to 37 and judged on days 38 to 44, where 49 frauds happened. The plain model's scores add up to 43.1 expected frauds (Brier 0.00127); the weighted-loss model's add up to 180.1 (Brier 0.00445), nearly four times too many; after Platt scaling they add up to 46.7 (Brier 0.00145). PR-AUC is 0.564 for the plain model and 0.523 for the weighted model before and after scaling: calibration changes what the scores mean, not their order.
+- **Step 3.** Platt scaling is fitted on days 30 to 37 and judged on days 38 to 44, where 49 frauds happened. The plain model's scores add up to 43.1 expected frauds (Brier 0.00127); the weighted-loss model's add up to 180.1 (Brier 0.00445), nearly four times the real number; after Platt scaling they add up to 46.7 (Brier 0.00145). PR-AUC is 0.564 for the plain model and 0.523 for the weighted model before and after scaling: calibration changes what the scores mean, not their order.
 - **Step 4.** At threshold 0.030 the model catches all 32 takeovers and 65 of 71 scams; 87 of 93 person-to-person frauds and all 10 cash-outs. Of the 280 honest transactions it flags, 245 are transfers to a new recipient.
 - **Step 5.** With `--friction 2000 --split-day 35`: the rules cost 3,353,300 and the model 654,800; on days 35 to 44 (64 frauds) the plain model expects 57.9, the weighted model 262.9 and the weighted model after Platt scaling 64.4.
 
@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Show a baseline first: the current rules' cost, catch and friction on the same held-out period, and the model's. Then check calibration (reliability table, expected against actual frauds) because thresholds and investigator queues depend on what scores mean; recalibrate with Platt or isotonic scaling on later data if needed. Break results down by fraud kind, channel and customer group, list the misses, and agree that the model must not be much worse for any important slice. Keep a cheap rule for patterns the model cannot see yet, but only where it is shown to pay.
+
+## Write your own
+
+10. A good answer contains: (a) ten chances written before the events; (b) the expected count against the real one; (c) both Brier scores and a verdict that compares them.
+
+    Sample: for ten deliveries the chances of lateness were 0.1 four times, 0.3 three times and 0.6 three times, a sum of 3.1. Three were late: none of the first group, one of the second and two of the third. The Brier score is (4 × 0.01 + 2 × 0.09 + 0.49 + 2 × 0.16 + 0.36) / 10 = 0.139. Last month's rate was 0.3; giving 0.3 every time scores (3 × 0.49 + 7 × 0.09) / 10 = 0.21. The forecaster beats the baseline, but ten events are few.
+
+    The common mistake is to stop at the sum: 3.1 against 3 looks perfect, and always saying 0.3 would have matched it too.

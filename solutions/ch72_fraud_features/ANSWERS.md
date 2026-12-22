@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Put each feature's definition in one place (a feature registry or store) with a name, version, owner and window; compute it with the same code for training (by replaying history point in time) and serving, or log the served values and train on the logs. Pin the model to the feature versions it was trained on and refuse to serve it otherwise. In production, log a sample of served features, recompute them offline and alert on any mismatch in deterministic features; watch distributions for the rest; and test serving code against batch code on recorded traffic before every release.
+
+## Write your own
+
+10. A good answer contains: (a) the two definitions side by side; (b) the share of cases that differ and the effect on one decision; (c) one definition with its unit, start, end, owner and version.
+
+    Sample: reception times a wait from arrival, and the monthly report from registration. For 4 of 10 patients registration came 5 minutes after arrival, so 40% of the values differ, but the mean moves by only 2 minutes. The clinic calls in help when a wait passes 30 minutes. Two patients waited 32 minutes by the first definition and 27 by the second, so the report shows no need for help. Version 1: minutes from arrival to the start of the consultation, owned by the head of reception.
+
+    The common mistake is to compare the two means, find them close and miss the cases on either side of the limit.

@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Put the check in the payment path with a latency budget and a timeout; decide the fallback from what late requests are (measure fraud among them) and keep a cheap rule-based path for when the model is slow or down; prefetch or cache features to fix the slow path at its cause. Version every model with its threshold; run a new version in shadow on all traffic and compare decisions on the same transactions, then a small canary with automatic rollback on alert rate, latency and errors; and define SLOs (latency, availability, alert volume) with error budgets that decide when to stop shipping and fix reliability.
+
+## Write your own
+
+10. A good answer contains: (a) the time limit and the number of late checks; (b) the cost of each fallback on those late checks, both losses and honest people held up; (c) the budget as a count and the share of it used.
+
+    Sample: a school confirms 400 fee payments before an examination, and 16 take longer than 10 minutes. Two of those 16 were never paid, at 150,000 shillings each. Allowing them loses 300,000. Holding all 16 delays 14 honest families at 5,000 each, 70,000. The rule "allow if last term was paid" lets one unpaid case through and holds three honest families: 150,000 + 15,000 = 165,000. Hold here. A 95% target allows 20 late checks, so 16 used 80% of the budget.
+
+    The common mistake is to copy this chapter's choice, the rules, without pricing your own late cases.

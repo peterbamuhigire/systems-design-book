@@ -25,8 +25,16 @@
 
 ## Diagnose
 
-8. Two extra frauds out of about 40 is well inside the noise: power depends on the number of frauds, not transactions, so a paired interval on so few frauds will span zero. Report the paired interval and the power, and run the test long enough to see the smallest effect worth acting on.
+8. Two extra frauds out of about 40 is well inside the noise: power depends on the number of frauds, not transactions, so an interval on the difference between the two arms will span zero. Report that interval and the power, and run the test long enough to see the smallest effect worth acting on.
 
 ## Interview question
 
 9. Fix the decision, the metric (frauds caught, loss, customers wrongly blocked) and the smallest effect worth acting on before starting; compute the number of frauds needed and therefore the duration; randomise by customer and analyse by customer; run an A/A test to check the set-up; do not stop early unless the plan allows it (sequential boundaries); report the difference with a confidence interval and the guardrail metrics. When fraud is too rare for an online test, compare models offline on a long shadow period with paired bootstrap intervals, and use the online test mainly for guardrails such as false alarms and latency.
+
+## Write your own
+
+10. A good answer contains: (a) draws with replacement, ten to a round; (b) the twenty means in order, with the interval left after dropping one at each end, the middle 90%; (c) a decision that uses the interval and not only the mean.
+
+    Sample: the waits are 4, 6, 7, 9, 10, 12, 13, 15, 20 and 24 minutes, with a mean of 12.0. Twenty rounds gave means from 8.8 to 15.7. Without those two, the interval is 9.0 to 15.6 minutes. Another route is said to take 10.5 minutes on average. That is inside the interval, so ten waits cannot show that it is better: time more days on both routes first.
+
+    The common mistake is to draw without putting the slip back, which gives the same mean every time.

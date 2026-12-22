@@ -30,3 +30,11 @@
 ## Interview question
 
 9. Size from the peak (seasonal peaks, salary days, holidays) with headroom and N+1 redundancy, and verify p99 latency under load tests. Reduce per-request cost first: cache features, batch requests with a small wait cap, keep the model small (a linear model or small trees often suffice). Scale horizontally behind a load balancer with autoscaling on queue length and latency, not CPU alone. If quantizing, compare decisions at the operating threshold on recent traffic in shadow mode before switching, and choose ranges that keep rare, strong signals intact.
+
+## Write your own
+
+10. A good answer contains: (a) the busiest hour's count and the two timings; (b) the offered load for each number of workers, one request a trip and in batches; (c) a cap on the wait and a plan for a worker who is absent.
+
+    Sample: 40 prescriptions come in the busiest hour; a trip to the store takes 2 minutes and each prescription 0.5. One at a time, the work is 40 × 2.5 = 100 minutes: 167% for one worker, 83% for two and 56% for three. Four to a trip, it is 10 × 2 + 40 × 0.5 = 40 minutes: 67% for one worker and 33% for two. Choose two workers and up to four prescriptions a trip, and leave after 5 minutes even with fewer. If one worker is absent, the other can still cope.
+
+    The common mistake is to divide the whole day's work by the whole day's hours, which hides the busiest hour.

@@ -8,8 +8,8 @@
 ## Recall
 
 1. Train only on the past and test on the future, the way the model will be used; a random split mixes future fraud patterns and the same customers' transactions into training.
-2. Repeat the train-then-test step at several points in time and look at the series of results, not one number.
-3. Each test window holds a few dozen frauds, so one window's PR-AUC moves by tenths with luck alone; and the world changes (Chapter 75).
+2. How much the result varies from week to week, and when the model starts to fail. One split gives one number and hides both.
+3. The takeover gangs changed their habits on day 45, and all three estimates use only days before that. No split of past data can show a change that has not happened yet; monitoring has to catch it (Chapter 75).
 
 ## Apply
 
@@ -28,3 +28,11 @@
 ## Interview question
 
 9. Validate forward in time with a maturity gap (Chapter 68): train on data up to a cut-off, skip the days whose labels are immature, test on the following weeks, and repeat for several cut-offs; report the mean and spread, per fraud type, with confidence intervals (Chapter 73). Hold out customers as well if the model could memorise individuals. Use the same procedure to choose hyperparameters and thresholds, and after launch keep comparing live performance with the walk-forward estimates (Chapter 75).
+
+## Write your own
+
+10. A good answer contains: (a) forecasts that use only earlier weeks; (b) the four errors in a table, with the mean and the worst; (c) a promise given as a range, with what could break it.
+
+    Sample: the weeks are 100, 104, 96, 108, 98 and 130 loaves. The forecasts for weeks 3 to 6 are 102, 100, 102 and 101.2, so the errors are 6, 8, 4 and 28.8: a mean of 11.7 and a worst of 28.8. Promise that an ordinary week will be within about 8 loaves. A change such as the sports day in week 6 can make the error more than three times as large, and past weeks cannot show it.
+
+    The common mistake is to use the mean of all six weeks for every forecast, which lets the future into the past.
