@@ -878,7 +878,7 @@ By the end of this chapter you will be able to:
 
 **Foreign key.** A column that holds the primary key of a row in another table. Each deposit has a `member_id` that points to one member. The deposit does not repeat the member's name. It points to it. Figure F5.1 shows the two tables and the pointer between them.
 
-![Two small tables. Deposits, on the left, has three rows with id, member_id and amount_minor. Members, on the right, has two rows with id and name. Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.](../figures/part0/figure_f5_1.svg)
+![Two small tables. Deposits, on the left, has three rows with id, member_id, week and amount_minor. Members, on the right, has two rows with id and name. Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.](../figures/part0/figure_f5_1.svg)
 
 **Figure F5.1.** Members and deposits: two tables joined by a key. Source: section F5.3.
 
@@ -1786,7 +1786,7 @@ Now the record.
 
 If you did not run a check, you do not leave it out and you do not guess. You write NOT ASSESSED in the result.
 
-**NOT ASSESSED.** These words, written in the result of a record, tell the reader that the check exists, that it was not run and that nothing is claimed about it. That one phrase tells the reader that the check exists, that it was not done and that nothing is claimed about it. A record that says NOT ASSESSED is honest. A record that says "passed" for a check nobody ran is a lie, even if the code is fine.
+**NOT ASSESSED.** These words, written in the result of a record, tell the reader that the check exists, that it was not run and that nothing is claimed about it. A record that says NOT ASSESSED is honest. A record that says "passed" for a check nobody ran is a lie, even if the code is fine.
 
 *Takeaway.* Write the command, the result and the revision of every run, and write NOT ASSESSED for any check you did not run.
 

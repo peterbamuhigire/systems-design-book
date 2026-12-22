@@ -245,16 +245,16 @@ def table(c, x, y, widths, head, rows, name, mark=()):
 
 def fig_f5_1():
     c = Canvas(156, "Members and deposits: two tables joined by a key",
-               "Two small tables. Deposits, on the left, has three rows with id, member_id and amount_minor. Members, on the right, has two rows with id and name. "
+               "Two small tables. Deposits, on the left, has three rows with id, member_id, week and amount_minor. Members, on the right, has two rows with id and name. "
                "Arrows run from member_id 1 in two of the deposit rows to the member with id 1, amina, and from member_id 2 to the member with id 2, juma. "
                "id is the primary key of each table and member_id is a foreign key. The rows are three of the twenty in the lab.")
-    table(c, 2, 34, [38, 78, 92], ["id", "member_id", "amount_minor"], [["1", "1", "20000"], ["2", "1", "20000"], ["5", "2", "10000"]], "deposits", {(1, 1), (2, 1), (3, 1)})
+    table(c, 2, 34, [30, 74, 42, 92], ["id", "member_id", "week", "amount_minor"], [["1", "1", "1", "20000"], ["2", "1", "2", "20000"], ["5", "2", "1", "10000"]], "deposits", {(1, 1), (2, 1), (3, 1)})
     table(c, 310, 34, [38, 80], ["id", "name"], [["1", "amina"], ["2", "juma"]], "members", {(1, 0), (2, 0)})
-    c.request((210, 60), (310, 60))
-    c.request((210, 84), (246, 84), (246, 69), (310, 69))
-    c.request((210, 104), (274, 104), (274, 84), (310, 84))
-    c.text(80, 132, "foreign key", 10.5, "middle")
-    c.line(80, 122, 80, 115, 0.9)
+    c.request((240, 60), (310, 60))
+    c.request((240, 84), (262, 84), (262, 69), (310, 69))
+    c.request((240, 104), (284, 104), (284, 84), (310, 84))
+    c.text(69, 132, "foreign key", 10.5, "middle")
+    c.line(69, 122, 69, 115, 0.9)
     c.text(329, 112, "primary key", 10.5, "middle")
     c.line(329, 102, 329, 95, 0.9)
     c.text(2, 150, "Two of the lab’s deposits point to amina. The name is stored once.", 11)

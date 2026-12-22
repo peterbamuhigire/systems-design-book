@@ -44,10 +44,10 @@ colour-blindness simulation; a figure that fails is fixed in its source.
 
 ## 3. Type
 
-Figures use the book's sans face chosen under D10 in K03-01 (open licence,
-licence file committed). This file does not name it, so a change of face
-changes one place, `typeset/`. Until K03-01 fixes it, drafts use the generic
-`sans-serif` family. Numerals are tabular (aligned) in tables and charts.
+Figures use the book's sans face, Public Sans (K03-01, open licence, committed
+in `typeset/fonts/`); code inside a figure uses JetBrains Mono. `figures/draw.py`
+measures every label with the widths of Public Sans, so a change of face means
+measuring again. Numerals are tabular (aligned) in tables and charts.
 Sentence case for every label. No all capitals except units and acronyms.
 No text rotated except a y-axis title, rotated 90 degrees once.
 
@@ -99,17 +99,21 @@ One form everywhere, set under a figure and above a table:
 ## 7. Diagram vocabulary (Appendix G)
 
 One shape per kind of thing, one arrow per kind of link, fixed for the book.
+Every figure is drawn with `figures/draw.py`, which holds these shapes; how to
+use it is in `figures/DRAWING.md`. Figure G.1 in Appendix G shows them all.
+Small line pictures (`figures/icons.py`) say what kind of place or thing a part
+is: a phone, a shop, a bus. They never replace the name.
 
 | Thing | Shape | Fill |
 | --- | --- | --- |
-| Person or user | Circle head and shoulders, or labelled stick figure | White |
+| Person or user | Head and shoulders | White |
 | Client (browser, phone, device) | Rounded rectangle with a slanted top-left corner | Light grey |
 | Service or process | Rounded rectangle | Light grey |
 | Data store (database, file, cache) | Cylinder | Light grey |
 | Queue or log | Wide rectangle divided into slots | Light grey |
 | External system (not owned by us) | Rectangle with a double outline | White |
 | The highlighted component | As its kind | Pale blue |
-| The failed or slow component | As its kind | Pale orange |
+| The failed or slow component | As its kind | Pale orange with slanting lines |
 
 | Link | Arrow |
 | --- | --- |

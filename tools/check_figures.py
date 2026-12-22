@@ -37,6 +37,7 @@ import re
 import shlex
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -213,18 +214,32 @@ def sha(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def hash_finding(row, root):
+def run_generator(gen, root):
+    return subprocess.run([sys.executable, *shlex.split(gen)[1:]], cwd=root, capture_output=True, text=True, timeout=600).returncode
+
+
+def generator_ok(gen):
+    argv = shlex.split(gen)
+    return bool(argv) and argv[0] in ("python", "python3") and not any(a.startswith("/") or ".." in a for a in argv[1:])
+
+
+def rebuild(rows, root):
+    """Run each distinct generator once, up to four side by side. Returns {generator: exit code}."""
+    gens = sorted({g for r in rows if (g := (r.get("generator") or "").strip()) and generator_ok(g)})
+    with ThreadPoolExecutor(4) as pool:
+        return dict(zip(gens, pool.map(lambda g: run_generator(g, root), gens)))
+
+
+def hash_finding(row, root, codes):
     gen = (row.get("generator") or "").strip()
     outs = [x.strip() for x in (row.get("output_files") or "").split(";") if x.strip()]
     want = [x.strip() for x in (row.get("output_sha256") or "").split(";") if x.strip()]
     if not gen:
         return None
-    argv = shlex.split(gen)
-    if not argv or argv[0] not in ("python", "python3") or any(a.startswith("/") or ".." in a for a in argv[1:]):
+    if not generator_ok(gen):
         return "generator must be 'python <relative script> ...'"
-    r = subprocess.run([sys.executable, *argv[1:]], cwd=root, capture_output=True, text=True, timeout=600)
-    if r.returncode != 0:
-        return f"generator exited {r.returncode}"
+    if codes[gen] != 0:
+        return f"generator exited {codes[gen]}"
     if len(outs) != len(want):
         return "output_files and output_sha256 differ in length"
     for o, w in zip(outs, want):
@@ -338,11 +353,12 @@ def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, s
             mine = [r for r in rows if (r.get("chapter") or "").strip() == label]
             for ln, k, msg in pedagogy_findings(mine, lines, start):
                 found.append((f"chapter {label} line {ln}" if isinstance(ln, int) else ln, k, msg, False))
-    for r in rows:
-        if (r.get("kind") or "").strip() == "chart" and rank((r.get("status") or "").strip()) >= 2:
-            msg = hash_finding(r, root)
-            if msg:
-                found.append(((r.get("label") or "").strip(), "hash", msg, True))
+    charts = [r for r in rows if (r.get("kind") or "").strip() in ("chart", "diagram") and rank((r.get("status") or "").strip()) >= 2]
+    codes = rebuild(charts, root)
+    for r in charts:
+        msg = hash_finding(r, root, codes)
+        if msg:
+            found.append(((r.get("label") or "").strip(), "hash", msg, True))
     return found, any(f[3] for f in found)
 
 
