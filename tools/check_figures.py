@@ -32,6 +32,7 @@ register findings always do. Standard library only.
 import argparse
 import csv
 import hashlib
+import math
 import pathlib
 import re
 import shlex
@@ -244,17 +245,59 @@ def close(a, b):
     return a == b or places > 0 and abs(Decimal(a) - Decimal(b)) <= Decimal(1).scaleb(-places)
 
 
-def same_drawing(a, b):
+OUTLINE = re.compile(r"(?:M[^Mlz]+l[^Mlz]+z)+")
+DRIFT = 0.5     # the drawing kit thins an outline to within 0.2, so two thinnings lie within 0.4, plus rounding
+
+
+def corners(d):
+    """The corners of each closed outline in a path made of M, l and z."""
+    shapes = []
+    for start, steps in re.findall(r"M([^Mlz]+)l([^Mlz]+)z", d):
+        x, y = map(float, NUMBER.findall(start))
+        shape, n = [(x, y)], [float(v) for v in NUMBER.findall(steps)]
+        for dx, dy in zip(n[::2], n[1::2]):
+            x, y = x + dx, y + dy
+            shape.append((x, y))
+        shapes.append(shape)
+    return shapes
+
+
+def off_edge(p, shape):
+    """How far a point lies from the nearest edge of a closed outline."""
+    best = math.inf
+    for (ax, ay), (bx, by) in zip(shape, shape[1:] + shape[:1]):
+        dx, dy = bx - ax, by - ay
+        long = dx * dx + dy * dy
+        t = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / long)) if long else 0
+        best = min(best, math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy))
+    return best
+
+
+def same_outline(u, v):
+    """True if two paths draw the same closed outlines, whichever points along an edge they keep."""
+    if not (OUTLINE.fullmatch(u) and OUTLINE.fullmatch(v)):
+        return False
+    a, b = corners(u), corners(v)
+    return len(a) == len(b) and all(
+        off_edge(p, other) <= DRIFT for s, t in zip(a, b) for one, other in ((s, t), (t, s)) for p in one)
+
+
+def same_drawing(a, b, outlines=False):
     """True if two SVG texts differ only by rounding in the last decimal of a coordinate.
 
     Python 3.11 adds decimals in a slightly different way from 3.12 and later, and sin and cos
     can differ in their last bit between systems. Either can turn a tie the other way when a
-    coordinate is printed. Words, colours and shapes must be identical."""
+    coordinate is printed. Words, colours and shapes must be identical.
+
+    With outlines (illustrations only), a tie may also decide which points along an edge the
+    drawing kit keeps, so a closed outline may differ if no corner moves off the other's edge."""
     if a == b:
         return True
     if GEOMETRY.sub(r' \1=""', a) != GEOMETRY.sub(r' \1=""', b):
         return False
-    for (_, u), (_, v) in zip(GEOMETRY.findall(a), GEOMETRY.findall(b)):
+    for (name, u), (_, v) in zip(GEOMETRY.findall(a), GEOMETRY.findall(b)):
+        if u == v or outlines and name == "d" and same_outline(u, v):
+            continue
         m, n = NUMBER.findall(u), NUMBER.findall(v)
         if len(m) != len(n) or re.sub(r"[\s,]", "", NUMBER.sub("", u)) != re.sub(r"[\s,]", "", NUMBER.sub("", v)):
             return False
@@ -294,7 +337,8 @@ def hash_finding(row, root, codes, stored=None):
             return f"output {o} missing after rebuild"
         if sha(p) != w:
             old = (stored or {}).get(o)
-            if old and hashlib.sha256(old).hexdigest() == w and same_drawing(old.decode("utf-8"), p.read_text(encoding="utf-8")):
+            if old and hashlib.sha256(old).hexdigest() == w and same_drawing(
+                    old.decode("utf-8"), p.read_text(encoding="utf-8"), row.get("kind") == "illustration"):
                 p.write_bytes(old)      # the stored file is the approved one
                 continue
             return f"output {o} rebuilt to a different hash" + (first_change(old, p.read_bytes()) if old else "")

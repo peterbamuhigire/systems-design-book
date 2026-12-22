@@ -254,3 +254,27 @@ def test_a_rebuild_within_rounding_passes_and_leaves_the_stored_file(tmp_path):
     (tmp_path / "a.svg").write_bytes(SVG.replace("1.25", "1.24").encode())    # the stored file itself must match its hash
     k, failed = kinds(tmp_path, [r])
     assert "hash" in k and failed
+
+
+OUTLINE = '<svg><path d="M0 0l10 0 10 .1 0 20-20 0z" fill="#aabbcc"/></svg>'
+
+
+def test_an_illustration_outline_may_keep_different_points_of_the_same_edge():
+    thinned = OUTLINE.replace("l10 0 10 .1", "l20 .1")
+    assert cf.same_drawing(OUTLINE, thinned, outlines=True)
+    assert not cf.same_drawing(OUTLINE, thinned)                                                    # charts stay strict
+    assert not cf.same_drawing(OUTLINE, OUTLINE.replace("l10 0 10 .1", "l10 2 10-1.9"), outlines=True)    # an edge moved
+    assert not cf.same_drawing(OUTLINE, OUTLINE.replace("l10 0 10 .1 0 20", "l10 0 10 .1"), outlines=True)  # a corner lost
+    assert not cf.same_drawing(OUTLINE, OUTLINE.replace("aabbcc", "aabbcd"), outlines=True)
+    assert not cf.same_drawing(OUTLINE, OUTLINE.replace("z", "zM50 50l5 0 0 5z"), outlines=True)      # a shape added
+
+
+def test_only_an_illustration_may_keep_different_points(tmp_path):
+    new = OUTLINE.replace("l10 0 10 .1", "l20 .1")
+    (tmp_path / "gen.py").write_text("open('a.svg','w').write(%r)" % new, encoding="utf-8")
+    good = hashlib.sha256(OUTLINE.encode()).hexdigest()
+    for kind, passes in (("illustration", True), ("chart", False)):
+        (tmp_path / "a.svg").write_bytes(OUTLINE.encode())
+        r = row(kind=kind, generator="python gen.py", source_file="gen.py", output_sha256=good, status="made")
+        k, _ = kinds(tmp_path, [r])
+        assert ("hash" not in k) == passes, kind
