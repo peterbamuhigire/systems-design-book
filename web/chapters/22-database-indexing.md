@@ -157,7 +157,7 @@ The tree's height grows with the logarithm of the data, so a million plates cost
 
 ## 22.8 Exercises: Recall the limits, compute a height, extend the lab
 
-The answers are in `solutions/ch22_indexing/ANSWERS.md`.
+The answers are under Chapter 22 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

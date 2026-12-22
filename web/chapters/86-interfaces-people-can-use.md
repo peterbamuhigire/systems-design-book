@@ -156,7 +156,7 @@ The redesign cuts steps to about 54% of the original and errors from 5 to 2. The
 
 ## 86.8 Exercises and review questions: Recall the terms, fit the screen, run the lab
 
-The answers are in `labs/ch86_interfaces/ANSWERS.md`.
+The answers are under Chapter 86 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -156,7 +156,7 @@ The lock and the clock rules make IDs unique; nothing makes them sort better tha
 
 ## 46.8 Exercises: Recall the parts, size a bit budget, extend the lab
 
-The answers are in `solutions/ch46_receipt_ids/ANSWERS.md`.
+The answers are under Chapter 46 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

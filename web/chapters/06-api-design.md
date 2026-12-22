@@ -196,7 +196,7 @@ Wallets debited: 1.
 
 ## 6.8 Exercises: Recall, apply, extend and one interview question
 
-The answers are in `solutions/ch06_api_design/ANSWERS.md`.
+The answers are under Chapter 6 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

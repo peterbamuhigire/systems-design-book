@@ -150,11 +150,11 @@ Hashing stays within a few percent of even whatever happens. District placement 
 
 ## 21.8 Exercises: Recall the placements, bound the skew, extend the lab
 
-The answers are in `solutions/ch21_sharding/ANSWERS.md`.
+The answers are under Chapter 21 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
-1. Compare hash and range placement: what each keeps together, and what each makes expensive.
+1. Explain how sharding differs from replication. Then compare hash and range placement: what each keeps together, and what each makes expensive.
 2. What makes a good shard key?
 3. Name four things that become harder once data is sharded.
 

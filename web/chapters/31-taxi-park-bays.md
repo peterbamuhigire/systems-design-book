@@ -183,7 +183,7 @@ Best fit serves 20 more buses and 22 more minibuses than first fit with the same
 
 ## 31.8 Exercises: Recall the pieces, assign bays, extend the lab
 
-The answers are in `solutions/ch31_taxi_park/ANSWERS.md`.
+The answers are under Chapter 31 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

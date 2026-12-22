@@ -150,7 +150,7 @@ Retries handle a dead back end; only an idempotency key makes a slow one safe to
 
 ## 39.8 Exercises: Recall the pieces, size the gap between checks, extend the lab
 
-The answers are in `solutions/ch39_tax_portal_lb/ANSWERS.md`.
+The answers are under Chapter 39 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

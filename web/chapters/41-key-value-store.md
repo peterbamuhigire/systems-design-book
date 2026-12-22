@@ -151,7 +151,7 @@ R + W > N removes stale reads, at a price in failed operations that grows as nod
 
 ## 41.8 Exercises: Recall the pieces, choose a quorum, extend the lab
 
-The answers are in `solutions/ch41_sim_kv_store/ANSWERS.md`.
+The answers are under Chapter 41 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

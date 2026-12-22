@@ -175,7 +175,7 @@ The gateway stops a third of the traffic before any service sees it, and paralle
 
 ## 25.8 Exercises: Recall the duties, size a bulkhead, extend the lab
 
-The answers are in `solutions/ch25_api_gateway/ANSWERS.md`.
+The answers are under Chapter 25 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

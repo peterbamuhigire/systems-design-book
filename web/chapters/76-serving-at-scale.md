@@ -172,7 +172,7 @@ The same run is charted in Figure 76.2, with one bar for each number of cores; a
 
 ## 76.8 Exercises and review questions: Recall the ideas, size a service, extend the lab
 
-The answers are in `solutions/ch76_fraud_serving/ANSWERS.md`.
+The answers are under Chapter 76 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

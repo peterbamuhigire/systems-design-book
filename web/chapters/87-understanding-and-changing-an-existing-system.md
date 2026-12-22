@@ -168,7 +168,7 @@ The outbox delivers each of five events once, although two sends fail and the ne
 
 ## 87.8 Exercises and review questions: Recall the terms, map the reads, run the lab
 
-The answers are in `labs/ch87_legacy_change/ANSWERS.md`.
+The answers are under Chapter 87 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

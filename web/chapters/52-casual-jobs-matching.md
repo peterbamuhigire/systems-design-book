@@ -155,7 +155,7 @@ This is drawn in Figure 52.2. Each search has two measures: the number of distan
 
 ## 52.8 Exercises and review questions: Recall the mechanisms, encode a point, extend the lab
 
-The answers are in `solutions/ch52_job_matching/ANSWERS.md`.
+The answers are under Chapter 52 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

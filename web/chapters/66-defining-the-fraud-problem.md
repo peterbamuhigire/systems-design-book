@@ -159,7 +159,7 @@ The policy that stops the most fraud costs the most; the cheapest one leaves sca
 
 ## 66.8 Exercises and review questions: Recall the framing, price a policy, extend the lab
 
-The answers are in `solutions/ch66_fraud_problem/ANSWERS.md`.
+The answers are under Chapter 66 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

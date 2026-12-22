@@ -145,7 +145,7 @@ Resends remove losses and add duplicates; ids and sequence numbers remove both, 
 
 ## 48.8 Exercises and review questions: Recall the guarantees, count resends, extend the lab
 
-The answers are in `solutions/ch48_trader_chat/ANSWERS.md`.
+The answers are under Chapter 48 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

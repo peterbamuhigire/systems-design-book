@@ -156,7 +156,7 @@ With one slow server, round robin and random push 152% of its capacity at it. Th
 
 ## 16.8 Exercises: Recall the rule, compute a load, extend the lab
 
-The answers are in `solutions/ch16_load_balancing/ANSWERS.md`.
+The answers are under Chapter 16 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

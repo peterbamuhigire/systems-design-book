@@ -164,7 +164,7 @@ The new suite adds two tests, at 10 items and at 9. Only the one at 10 fails on 
 
 ## 84.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
-The answers are in `labs/ch84_testing_design/ANSWERS.md`.
+The answers are under Chapter 84 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -143,7 +143,7 @@ The naive judge gave Accepted to a program that solved nothing, and a misleading
 
 ## 58.8 Exercises and review questions: Recall the verdicts, size the workers, extend the lab
 
-The answers are in `solutions/ch58_coding_judge/ANSWERS.md`.
+The answers are under Chapter 58 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

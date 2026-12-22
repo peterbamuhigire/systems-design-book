@@ -149,7 +149,7 @@ The fault starts at minute 10 and the alert fires at minute 12, after two bad mi
 
 ## 83.8 Exercises and review questions: Recall the terms, run the lab, change the target
 
-The answers are in `labs/ch83_operations/ANSWERS.md`.
+The answers are under Chapter 83 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

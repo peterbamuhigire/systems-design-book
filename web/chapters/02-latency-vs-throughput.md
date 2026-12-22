@@ -280,7 +280,7 @@ Figure 2.3 shows how the latencies spread at two loads: latency (ms) across, and
 
 10. Watch one queue, such as a dispensary or canteen till, and estimate its service time and arrivals in the busiest hour. Work out ρ, the mean time and the p99 with the M/M/1 formulas. Then set a limit on the mean and find the arrivals an hour that meet it.
 
-The answers are in `solutions/ch02_latency_vs_throughput/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 2 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 2.9 Design record: A capacity estimate you can defend
 

@@ -153,7 +153,7 @@ The 1,000 waits left under early refresh are the very first build, before anythi
 
 ## 42.8 Exercises: Recall the pieces, size a filter, extend the lab
 
-The answers are in `solutions/ch42_results_cache/ANSWERS.md`.
+The answers are under Chapter 42 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

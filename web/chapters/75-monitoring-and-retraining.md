@@ -155,7 +155,7 @@ The only drift alarm is about a harmless change; recall, even read early, shows 
 
 ## 75.8 Exercises and review questions: Recall the signals, read a window, extend the lab
 
-The answers are in `solutions/ch75_fraud_monitoring/ANSWERS.md`.
+The answers are under Chapter 75 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

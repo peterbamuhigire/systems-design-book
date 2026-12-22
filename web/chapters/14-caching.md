@@ -203,7 +203,7 @@ LFU comes within about 6 points of the best possible policy, because popularity 
 
 ## 14.8 Exercises: Recall the formula, compute latencies, extend the lab
 
-The answers are in `solutions/ch14_caching/ANSWERS.md`.
+The answers are under Chapter 14 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

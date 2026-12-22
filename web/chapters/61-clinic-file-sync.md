@@ -145,7 +145,7 @@ Content-defined chunks send less than 1% of what fixed chunks send after the sam
 
 ## 61.8 Exercises and review questions: Recall chunking, size an upload, extend the lab
 
-The answers are in `solutions/ch61_clinic_sync/ANSWERS.md`.
+The answers are under Chapter 61 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

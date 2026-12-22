@@ -150,7 +150,7 @@ The two models cannot be told apart on this test set. A two-week online test wou
 
 ## 73.8 Exercises and review questions: Recall the method, measure the width, extend the lab
 
-The answers are in `solutions/ch73_fraud_measurement/ANSWERS.md`.
+The answers are under Chapter 73 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

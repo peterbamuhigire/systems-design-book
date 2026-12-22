@@ -151,7 +151,7 @@ The shield cuts origin traffic by more than half, stale-while-revalidate removes
 
 ## 40.8 Exercises: Recall the pieces, count the link, extend the lab
 
-The answers are in `solutions/ch40_lesson_cdn/ANSWERS.md`.
+The answers are under Chapter 40 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

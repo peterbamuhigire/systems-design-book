@@ -162,7 +162,7 @@ The reader found two of four gaps and raised one that was not there. The two mis
 
 ## 85.8 Exercises and review questions: Recall the terms, find the gap, run the lab
 
-The answers are in `labs/ch85_design_review/ANSWERS.md`.
+The answers are under Chapter 85 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -169,7 +169,7 @@ Every good reminder goes out in every run: the queue loses nothing. What changes
 
 ## 26.8 Exercises: Recall the guarantees, size a pool, extend the lab
 
-The answers are in `solutions/ch26_message_queues/ANSWERS.md`.
+The answers are under Chapter 26 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

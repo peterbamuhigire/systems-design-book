@@ -150,7 +150,7 @@ The index reads a seventh of what a scan reads and finds the same posts; the ske
 
 ## 54.8 Exercises and review questions: Recall the mechanisms, update a sketch, extend the lab
 
-The answers are in `solutions/ch54_city_alerts/ANSWERS.md`.
+The answers are under Chapter 54 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

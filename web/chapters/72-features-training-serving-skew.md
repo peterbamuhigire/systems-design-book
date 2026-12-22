@@ -166,7 +166,7 @@ The same run is charted in Figure 72.2, with one bar for each serving mistake; a
 
 ## 72.8 Exercises and review questions: Recall the skew, price a mistake, extend the lab
 
-The answers are in `solutions/ch72_fraud_features/ANSWERS.md`.
+The answers are under Chapter 72 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

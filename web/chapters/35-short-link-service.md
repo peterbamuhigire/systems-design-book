@@ -172,7 +172,7 @@ Collisions follow the birthday estimate, a cache's value follows how concentrate
 
 ## 35.8 Exercises: Recall the pieces, size a code, extend the lab
 
-The answers are in `solutions/ch35_short_links/ANSWERS.md`.
+The answers are under Chapter 35 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

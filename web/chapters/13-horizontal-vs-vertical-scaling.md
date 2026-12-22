@@ -155,7 +155,7 @@ The autoscaling fleet's worst utilisation is 133%: from 17:00 to 17:09, nine mac
 
 ## 13.8 Exercises: Recall the formula, size a fleet, extend the lab
 
-The answers are in `solutions/ch13_scaling/ANSWERS.md`.
+The answers are under Chapter 13 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -142,7 +142,7 @@ The ring makes growth cheap; virtual nodes make it even; bounded loads clip what
 
 ## 45.8 Exercises: Recall the ring, count moved meters, extend the lab
 
-The answers are in `solutions/ch45_token_hashing/ANSWERS.md`.
+The answers are under Chapter 45 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

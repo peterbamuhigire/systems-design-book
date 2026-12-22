@@ -143,7 +143,7 @@ Differences store the history in an eighth of the space; escaping first stops al
 
 ## 59.8 Exercises and review questions: Recall the three ideas, size a word's weight, extend the lab
 
-The answers are in `solutions/ch59_community_news/ANSWERS.md`.
+The answers are under Chapter 59 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

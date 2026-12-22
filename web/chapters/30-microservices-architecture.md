@@ -168,7 +168,7 @@ A crash costs every call made between the crash and the moment callers learn of 
 
 ## 30.8 Exercises: Recall the pieces, compute a chain, extend the lab
 
-The answers are in `solutions/ch30_microservices/ANSWERS.md`.
+The answers are under Chapter 30 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

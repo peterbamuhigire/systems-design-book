@@ -180,7 +180,7 @@ Each step up in lateness buys fewer dropped events with a matching delay: result
 
 ## 10.8 Exercises: Recall the ideas, place events in windows, extend the lab
 
-The answers are in `solutions/ch10_batch_vs_stream/ANSWERS.md`.
+The answers are under Chapter 10 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

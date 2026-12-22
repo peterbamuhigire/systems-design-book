@@ -239,7 +239,7 @@ Figure 4.2 plots the savings balance through the two-deposit run: the steps run 
 
 10. Find a change in your own records that must touch two entries together, such as moving stock from store to shelf. Write it as SQL between `BEGIN` and `COMMIT`. Give the total before, after, and after a crash between the two updates, with and without the transaction.
 
-The answers are in `solutions/ch04_acid_transactions/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 4 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 4.9 Design record: A failure-mode table for the SACCO transfer
 
@@ -288,4 +288,4 @@ Skippable on a first reading.
 - Lost updates come from read-modify-write split across statements; fix them with atomic updates, transactions with retries, or row locks.
 - Transactions end at the database boundary; across services you need sagas or an outbox.
 
-Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on transactions. Hal Berenson et al., "A Critique of ANSI SQL Isolation Levels", SIGMOD, 1995. The SQLite documentation on locking and on WAL mode.
+Further reading: Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017, the chapter on transactions. The SQLite documentation on locking and on WAL mode.

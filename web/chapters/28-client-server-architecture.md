@@ -165,7 +165,7 @@ Concurrency multiplies a server's throughput only for the waiting part of each r
 
 ## 28.8 Exercises: Recall the models, size a pool, extend the lab
 
-The answers are in `solutions/ch28_client_server/ANSWERS.md`.
+The answers are under Chapter 28 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

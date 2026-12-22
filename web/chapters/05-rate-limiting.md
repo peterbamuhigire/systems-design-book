@@ -242,7 +242,7 @@ Figure 5.3 follows the token bucket through the burst, with the 20 requests in o
 
 10. Something at your school or workplace runs out when one person takes too much: printer pages, Wi-Fi data, free messages. Protect it with a token bucket. Choose B and the refill rate, then calculate the most one person can take in the first hour and in a full day.
 
-The answers are in `solutions/ch05_rate_limiting/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 5 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 5.9 Design record: A rate-limit decision record for the SMS gateway
 

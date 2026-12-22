@@ -156,7 +156,7 @@ No design admits anyone over the limit in Part B; they differ in round trips and
 
 ## 37.8 Exercises: Recall the pieces, split a limit, extend the lab
 
-The answers are in `solutions/ch37_ussd_rate_limiter/ANSWERS.md`.
+The answers are under Chapter 37 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

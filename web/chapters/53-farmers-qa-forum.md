@@ -154,7 +154,7 @@ Wilson puts the best answer first more often than either naive score; gravity ke
 
 ## 53.8 Exercises and review questions: Recall the mechanisms, compute a bound, extend the lab
 
-The answers are in `solutions/ch53_farmers_forum/ANSWERS.md`.
+The answers are under Chapter 53 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -165,7 +165,7 @@ To check a wish yourself, follow these steps.
 
 7. Ask someone at your school, shop or clinic for one thing that they wish worked better. Turn the wish into a requirement with a verb, a number, a measure and a target. Then describe a test that it could fail.
 
-The answers are in `labs/f02_lifecycle/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F2 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F2.9 Design record: A requirements table and a decision record
 

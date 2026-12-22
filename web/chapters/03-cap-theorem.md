@@ -210,7 +210,7 @@ CP refused every request that reached A during the partition: 100 writes and 100
 
 10. Name two kinds of record kept at two or more sites of a school, shop or clinic you know. The link between them is down for an hour. For each record choose CP or AP, say what is refused or lost, and give the copies needed to survive one failure.
 
-The answers are in `solutions/ch03_cap_theorem/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 3 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 3.9 Design record: A decision record for the rider app's data
 

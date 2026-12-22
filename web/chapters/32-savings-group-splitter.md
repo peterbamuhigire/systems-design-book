@@ -164,7 +164,7 @@ Integer splits never lose a shilling; float splits lose or invent 36 over a seas
 
 ## 32.8 Exercises: Recall the pieces, split a bill, extend the lab
 
-The answers are in `solutions/ch32_savings_splitter/ANSWERS.md`.
+The answers are under Chapter 32 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

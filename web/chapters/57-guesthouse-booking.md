@@ -155,7 +155,7 @@ Only the transaction is both safe and clean; bitmaps answer the search with 60 t
 
 ## 57.8 Exercises and review questions: Recall the mechanisms, test stays against a bitmap, extend the lab
 
-The answers are in `solutions/ch57_guesthouse_booking/ANSWERS.md`.
+The answers are under Chapter 57 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

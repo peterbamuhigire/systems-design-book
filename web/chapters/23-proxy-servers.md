@@ -168,7 +168,7 @@ The proxy removes most of the repeated public load and none of the private load.
 
 ## 23.8 Exercises: Recall the rules, size a cache, extend the lab
 
-The answers are in `solutions/ch23_proxy/ANSWERS.md`.
+The answers are under Chapter 23 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

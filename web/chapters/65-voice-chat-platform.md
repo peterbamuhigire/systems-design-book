@@ -166,7 +166,7 @@ Spill placement keeps every gateway within capacity while room messages touch a 
 
 ## 65.8 Exercises and review questions: Recall call topologies, size a call, extend the lab
 
-The answers are in `solutions/ch65_voice_rooms/ANSWERS.md`.
+The answers are under Chapter 65 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

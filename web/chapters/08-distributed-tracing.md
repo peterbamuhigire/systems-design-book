@@ -211,7 +211,7 @@ The 1% head sample kept 119 traces and not one error. Tail sampling stored only 
 
 ## 8.8 Exercises: Recall the terms, compute a critical path, extend the lab
 
-The answers are in `solutions/ch08_distributed_tracing/ANSWERS.md`.
+The answers are under Chapter 8 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

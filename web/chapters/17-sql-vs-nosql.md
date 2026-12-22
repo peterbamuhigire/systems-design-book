@@ -164,7 +164,7 @@ Both models answer the listing page identically, and the document model does it 
 
 ## 17.8 Exercises: Recall the families, count the writes, extend the lab
 
-The answers are in `solutions/ch17_sql_vs_nosql/ANSWERS.md`.
+The answers are under Chapter 17 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

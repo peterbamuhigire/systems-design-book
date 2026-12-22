@@ -167,7 +167,7 @@ notification           paid_but_no_receipt               ledger change 5000
 
 7. Choose a service that people near you depend on, such as a water point, a canteen or a bus stage. Draw its boundary and name five parts. Switch off each part in turn and fill in a table like Table F1.2, with one row for each part.
 
-The answers are in `labs/f01_system/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F1 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F1.9 Design record: A failure-mode table for the transfer
 

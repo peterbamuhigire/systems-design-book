@@ -160,7 +160,7 @@ The lab holds seven postings: six real ones and the reversal. The original `m-05
 
 ## 81.8 Exercises and review questions: Recall the terms, run the ledger, change a rule
 
-The answers are in `labs/ch81_money/ANSWERS.md`.
+The answers are under Chapter 81 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

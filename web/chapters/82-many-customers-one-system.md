@@ -151,7 +151,7 @@ Only the cache fails, because the query, the job and the export all filter by th
 
 ## 82.8 Exercises and review questions: Recall the terms, run the lab, change the rule
 
-The answers are in `labs/ch82_tenancy/ANSWERS.md`.
+The answers are under Chapter 82 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

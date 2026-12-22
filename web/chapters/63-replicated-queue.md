@@ -157,7 +157,7 @@ acks=all with clean elections loses nothing for 5 ms per message. Unclean electi
 
 ## 63.8 Exercises and review questions: Recall replication terms, work out a loss, extend the lab
 
-The answers are in `solutions/ch63_settlement_queue/ANSWERS.md`.
+The answers are under Chapter 63 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

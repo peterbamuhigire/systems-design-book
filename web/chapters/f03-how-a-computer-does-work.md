@@ -160,7 +160,7 @@ With a lock:    200
 
 *Recall*
 
-1. What does a cache do, in one sentence?
+1. Name the parts of a computer that this chapter describes, and say in a few words what each is for. What does a cache do?
 2. How many values can one byte hold?
 3. What is the difference between a deadlock and a livelock? Name one other concurrency failure in one line.
 
@@ -177,7 +177,7 @@ With a lock:    200
 
 7. Find a total that two people update, such as a stock card in a shop. Write the four steps, in order, by which they lose an update. Then add a lock, which may be a rule, and show that the final total is right.
 
-The answers are in `labs/f03_computer/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F3 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F3.9 Design record: A cost table for one machine
 

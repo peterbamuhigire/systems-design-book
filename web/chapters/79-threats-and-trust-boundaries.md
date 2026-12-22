@@ -156,7 +156,7 @@ The lab proves the four holes it plants. It does not prove there are no others. 
 
 ## 79.8 Exercises and review questions: Recall the terms, find the holes, change the limit
 
-The answers are in `labs/ch79_threats/ANSWERS.md`.
+The answers are under Chapter 79 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

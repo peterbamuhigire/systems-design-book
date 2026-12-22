@@ -193,7 +193,7 @@ Figure 7.2 plots the stale-read rates: each bar is the share of reads that retur
 
 ## 7.8 Exercises: Recall the rules, size a quorum, extend the lab
 
-The answers are in `solutions/ch07_consistency/ANSWERS.md`.
+The answers are under Chapter 7 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

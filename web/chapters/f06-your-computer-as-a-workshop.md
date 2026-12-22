@@ -168,7 +168,7 @@ Your own run prints the versions that your machine has. The script names only th
 
 7. Pick a job that you do with several tools, such as milking, baking or opening a shop. Write a set-up record for it like Table F6.2. List at least four items in the order that you check them, with the test and the fix for each.
 
-The answers are in `labs/f06_workshop/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F6 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F6.9 Design record: A set-up record for one machine
 

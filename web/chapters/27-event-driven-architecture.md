@@ -174,7 +174,7 @@ The saga never leaves money taken without a delivery, and the log never lies. Wh
 
 ## 27.8 Exercises: Recall the saga, price a failed order, extend the lab
 
-The answers are in `solutions/ch27_event_driven/ANSWERS.md`.
+The answers are under Chapter 27 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -160,7 +160,7 @@ Every read-then-write buyer was promised a bag; the conditional update promised 
 
 ## 55.8 Exercises and review questions: Recall the mechanisms, trace a sale, extend the lab
 
-The answers are in `solutions/ch55_flash_sale/ANSWERS.md`.
+The answers are under Chapter 55 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -184,7 +184,7 @@ Balances after a good transfer of 1000:
 
 7. Take a paper list that you know, such as farm sales or library loans. Design two tables for it, with a primary key and a foreign key. Write three rows for each table and one query that joins them. Work out its result by hand.
 
-The answers are in `labs/f05_databases/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F5 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F5.9 Design record: A table design for the savings group
 

@@ -176,7 +176,7 @@ The hash protects a stolen database for days, not for ever; the attempt limit, s
 
 ## 43.8 Exercises: Recall the pieces, cost a theft, extend the lab
 
-The answers are in `solutions/ch43_bank_login/ANSWERS.md`.
+The answers are under Chapter 43 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

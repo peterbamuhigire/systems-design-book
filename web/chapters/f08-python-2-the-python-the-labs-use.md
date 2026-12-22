@@ -185,7 +185,7 @@ The two containers agree. Customers are conserved: 25 arrived, 24 served and 1 w
 
 9. Watch a waiting line at a clinic, a mill or a bus stage, and note the longest that it gets. Write a container choice for it like Table F8.2. Then calculate how many moves a list would make to serve that line from the front.
 
-The answers are in `labs/f08_python_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F8 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F8.9 Design record: A container choice for one job
 

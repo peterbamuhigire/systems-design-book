@@ -190,7 +190,7 @@ The synchronous design lost 600 of the 1,800 bookings, a third. The unbounded qu
 
 ## 9.8 Exercises: Recall the ideas, size a backlog, extend the lab
 
-The answers are in `solutions/ch09_sync_vs_async/ANSWERS.md`.
+The answers are under Chapter 9 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

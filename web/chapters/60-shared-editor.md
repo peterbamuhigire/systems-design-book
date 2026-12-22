@@ -151,7 +151,7 @@ Most concurrent pairs (853 of 1,000) need transforming, and a CRDT without a det
 
 ## 60.8 Exercises and review questions: Recall the two methods, transform an edit, extend the lab
 
-The answers are in `solutions/ch60_shared_editor/ANSWERS.md`.
+The answers are under Chapter 60 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

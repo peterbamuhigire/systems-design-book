@@ -163,7 +163,7 @@ The two requests in the lab come from two people, one with a visit row and one w
 
 ## 80.8 Exercises and review questions: Recall the terms, run the job, change a rule
 
-The answers are in `labs/ch80_personal_data/ANSWERS.md`.
+The answers are under Chapter 80 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -165,7 +165,7 @@ The same run is charted in Figure 71.2, with one bar for each seed from 0 to 5; 
 
 ## 71.8 Exercises and review questions: Recall the record, measure the spread, extend the lab
 
-The answers are in `solutions/ch71_fraud_pipeline/ANSWERS.md`.
+The answers are under Chapter 71 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

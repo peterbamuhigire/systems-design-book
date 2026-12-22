@@ -161,7 +161,7 @@ Global order breaks in every run, and that is expected; account order breaks onl
 
 ## 34.8 Exercises: Recall the pieces, size a hot partition, extend the lab
 
-The answers are in `solutions/ch34_distributed_log/ANSWERS.md`.
+The answers are under Chapter 34 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

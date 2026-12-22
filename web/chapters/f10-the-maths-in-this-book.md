@@ -195,7 +195,7 @@ Figure F10.4 has two parts. In the upper part each row is one worker, and the di
 
 9. Time ten waits of your own, for water, a bus or a web page. Find the mean, the median and the 90th percentile by nearest rank. Say which number you would give to someone who is planning their day, and why.
 
-The answers are in `labs/f10_maths/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F10 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F10.9 Design record: A capacity estimate for one service
 

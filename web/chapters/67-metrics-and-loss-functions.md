@@ -173,7 +173,7 @@ Accuracy cannot tell the model from doing nothing; PR-AUC shows it is useful but
 
 ## 67.8 Exercises and review questions: Recall the metrics, compute a cost, extend the lab
 
-The answers are in `solutions/ch67_fraud_metrics/ANSWERS.md`.
+The answers are under Chapter 67 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

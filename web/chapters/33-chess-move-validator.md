@@ -141,7 +141,7 @@ Every missing rule changes some count, and none changes the starting position's.
 
 ## 33.8 Exercises: Recall the pieces, count a position, extend the lab
 
-The answers are in `solutions/ch33_chess_validator/ANSWERS.md`.
+The answers are under Chapter 33 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

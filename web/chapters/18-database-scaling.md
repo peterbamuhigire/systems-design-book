@@ -165,7 +165,7 @@ Replicas fix the read peak with three machines, but only because writes are a sm
 
 ## 18.8 Exercises: Recall the limits, size a tier, extend the lab
 
-The answers are in `solutions/ch18_database_scaling/ANSWERS.md`.
+The answers are under Chapter 18 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

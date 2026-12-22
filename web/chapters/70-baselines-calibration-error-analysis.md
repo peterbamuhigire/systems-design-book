@@ -168,7 +168,7 @@ The model costs about a sixth of what the rules cost. Platt scaling brings the w
 
 ## 70.8 Exercises and review questions: Recall the checks, size the overstatement, extend the lab
 
-The answers are in `solutions/ch70_fraud_baselines/ANSWERS.md`.
+The answers are under Chapter 70 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

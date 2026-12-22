@@ -144,7 +144,7 @@ At five opens a day the hybrid does 32% less work than all push and 43% less tha
 
 ## 47.8 Exercises and review questions: Recall the designs, cost a day of posts, extend the lab
 
-The answers are in `solutions/ch47_noticeboard_feed/ANSWERS.md`.
+The answers are under Chapter 47 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -178,7 +178,7 @@ Async is the fastest and the only mode that loses money a member was told is saf
 
 ## 19.8 Exercises: Recall the modes, count the loss, extend the lab
 
-The answers are in `solutions/ch19_data_replication/ANSWERS.md`.
+The answers are under Chapter 19 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

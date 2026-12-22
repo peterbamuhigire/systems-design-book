@@ -177,7 +177,7 @@ The index made the lookup over a thousand times faster by replacing a scan of 20
 
 ## 12.8 Exercises: Recall the costs, size a registry, extend the lab
 
-The answers are in `solutions/ch12_databases/ANSWERS.md`.
+The answers are under Chapter 12 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

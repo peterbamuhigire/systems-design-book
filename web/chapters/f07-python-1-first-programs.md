@@ -245,7 +245,7 @@ The `logic` fault raises an error only because the lab adds a check that compare
 
 7. List five things that your household buys, with prices in whole minor units. Put them in a dictionary and write a function that returns the dearest one. Work out the answer by eye first, then run the function and compare.
 
-The answers are in `labs/f07_python_first/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F7 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F7.9 Design record: A contract for one function
 

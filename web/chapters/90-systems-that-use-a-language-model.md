@@ -158,7 +158,7 @@ The golden score is 9 of 10, and the report names the wrong question and does no
 
 ## 90.8 Exercises and review questions: Recall the terms, price a task, run the lab
 
-The answers are in `labs/ch90_language_model/ANSWERS.md`.
+The answers are under Chapter 90 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

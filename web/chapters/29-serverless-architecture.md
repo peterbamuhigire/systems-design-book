@@ -168,7 +168,7 @@ Cold starts are rare by count and concentrated by time: they fall on the night's
 
 ## 29.8 Exercises: Recall the platform, average a night, extend the lab
 
-The answers are in `solutions/ch29_serverless/ANSWERS.md`.
+The answers are under Chapter 29 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -172,7 +172,7 @@ A failure once is absorbed by one retry and sends the money once, because every 
 
 ## 88.8 Exercises and review questions: Recall the terms, trace the flow, run the lab
 
-The answers are in `labs/ch88_sagas/ANSWERS.md`.
+The answers are under Chapter 88 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -167,7 +167,7 @@ With `--remove cache-2`, the ring with one point per node moves 16.6% of keys, a
 
 ## 15.8 Exercises: Recall the shares, size a change, extend the lab
 
-The answers are in `solutions/ch15_distributed_caching/ANSWERS.md`.
+The answers are under Chapter 15 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

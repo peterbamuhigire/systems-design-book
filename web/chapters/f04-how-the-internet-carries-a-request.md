@@ -192,7 +192,7 @@ The 429 reply carries `Retry-After: 30` and the 503 reply carries `Retry-After: 
 
 7. Think of an errand where you ask an office for something, such as a form or an exam result. Write the request and the reply in the shape of Figure F4.2. Write replies for 200, 404 and 429, and say what to do after each.
 
-The answers are in `labs/f04_internet/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F4 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F4.9 Design record: A retry rule for each status code
 

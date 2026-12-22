@@ -166,7 +166,7 @@ Priority cuts the median warning delay tenfold. On an outage morning, failover c
 
 ## 36.8 Exercises: Recall the pieces, work a queue delay, extend the lab
 
-The answers are in `solutions/ch36_farm_alerts/ANSWERS.md`.
+The answers are under Chapter 36 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

@@ -239,7 +239,7 @@ The fit gives σ = 0.0507 and κ = 0.00094, close to the true 0.05 and 0.001, an
 
 11. Pick a job that several people can share, such as serving lunch or packing orders. Estimate λ for one person, then σ and κ, giving reasons. Use the Universal Scalability Law to find output at three team sizes and the size at which to stop adding people.
 
-The answers are in `solutions/ch01_scalability/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter 1 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## 1.9 Design record: A capacity estimate for one machine
 

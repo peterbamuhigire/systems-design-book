@@ -151,7 +151,7 @@ Releases make the difference in Part A: without them, a forecast is worse than r
 
 ## 56.8 Exercises and review questions: Recall the mechanisms, size a hot set, extend the lab
 
-The answers are in `solutions/ch56_film_streaming/ANSWERS.md`.
+The answers are under Chapter 56 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

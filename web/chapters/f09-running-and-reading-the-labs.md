@@ -182,7 +182,7 @@ The revision in your own record will differ from `abc1234`, because it names you
 
 8. Measure something by hand, such as the water in a tank, a day's eggs or the cash in a till. Write an evidence record for it, with the date and time in place of the revision. Add a second record for a check that you did not make.
 
-The answers are in `labs/f09_running_labs/ANSWERS.md`. Each states the answer, then the common wrong answer and why it is wrong.
+The answers are under Chapter F9 in the free answers book, *Systems Design by Doing: Answers to the Questions*. Each states the answer, then the common wrong answer and why it is wrong.
 
 ## F9.9 Design record: An evidence record for one run
 

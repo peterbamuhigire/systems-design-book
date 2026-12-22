@@ -152,7 +152,7 @@ The outbox trades lost messages for duplicates, which an idempotent consumer abs
 
 ## 44.8 Exercises: Recall the patterns, count lost receipts, extend the lab
 
-The answers are in `solutions/ch44_agent_patterns/ANSWERS.md`.
+The answers are under Chapter 44 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

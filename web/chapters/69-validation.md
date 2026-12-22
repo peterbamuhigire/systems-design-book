@@ -149,7 +149,7 @@ Every estimate from the past was about 0.2 too high; the walk forward shows both
 
 ## 69.8 Exercises and review questions: Recall the splits, measure the gap, extend the lab
 
-The answers are in `solutions/ch69_fraud_validation/ANSWERS.md`.
+The answers are under Chapter 69 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

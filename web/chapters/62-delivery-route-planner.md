@@ -162,7 +162,7 @@ The honest estimate halves the work and loses nothing; the overestimate cuts the
 
 ## 62.8 Exercises and review questions: Recall tiles and search, work out a tile, extend the lab
 
-The answers are in `solutions/ch62_boda_routes/ANSWERS.md`.
+The answers are under Chapter 62 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

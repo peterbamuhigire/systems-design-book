@@ -161,7 +161,7 @@ Whole tenths compress to about a byte a point; tiered retention keeps two years 
 
 ## 64.8 Exercises and review questions: Recall monitoring terms, count bits, extend the lab
 
-The answers are in `solutions/ch64_tower_monitoring/ANSWERS.md`.
+The answers are under Chapter 64 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

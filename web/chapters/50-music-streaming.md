@@ -153,7 +153,7 @@ Similarity beats popularity by about 32 points but cannot see a song without pla
 
 ## 50.8 Exercises and review questions: Recall the mechanisms, work one similarity, extend the lab
 
-The answers are in `solutions/ch50_local_music/ANSWERS.md`.
+The answers are under Chapter 50 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

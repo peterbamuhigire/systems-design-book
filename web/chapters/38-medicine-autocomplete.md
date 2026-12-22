@@ -147,7 +147,7 @@ The stored lists make lookups cost the same for any list size; decay lifts the s
 
 ## 38.8 Exercises: Recall the pieces, rank by decayed count, extend the lab
 
-The answers are in `solutions/ch38_medicine_autocomplete/ANSWERS.md`.
+The answers are under Chapter 38 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

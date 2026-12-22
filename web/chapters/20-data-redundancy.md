@@ -178,7 +178,7 @@ One XOR equation recovers exactly one unknown. The formula overstates losses whe
 
 ## 20.8 Exercises: Recall the schemes, price a store, extend the lab
 
-The answers are in `solutions/ch20_data_redundancy/ANSWERS.md`.
+The answers are under Chapter 20 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

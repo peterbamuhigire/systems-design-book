@@ -148,7 +148,7 @@ The graph cuts processing from 74 to 29 minutes, resuming cuts the upload from 1
 
 ## 49.8 Exercises and review questions: Recall the three mechanisms, size an upload, extend the lab
 
-The answers are in `solutions/ch49_lecture_video/ANSWERS.md`.
+The answers are under Chapter 49 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

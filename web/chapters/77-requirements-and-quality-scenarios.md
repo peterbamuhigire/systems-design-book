@@ -159,7 +159,7 @@ The good system passes with 306 ms to spare. The bad system's single slow worker
 
 ## 77.8 Exercises and review questions: Recall the families, test a statement, extend the lab
 
-The answers are in `labs/ch77_requirements/ANSWERS.md`.
+The answers are under Chapter 77 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

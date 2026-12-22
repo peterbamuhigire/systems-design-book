@@ -226,7 +226,7 @@ Immediate retries quadrupled the load and saved only 6 requests, because all thr
 
 ## 11.8 Exercises: Recall the ideas, compute availability, extend the lab
 
-The answers are in `solutions/ch11_fault_tolerance/ANSWERS.md`.
+The answers are under Chapter 11 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

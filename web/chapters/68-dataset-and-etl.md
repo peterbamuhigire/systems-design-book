@@ -153,7 +153,7 @@ The leak promised a jump from 0.559 to 0.638 and delivered a fall to 0.431. A fi
 
 ## 68.8 Exercises and review questions: Recall the rules, count the unlabelled, extend the lab
 
-The answers are in `solutions/ch68_fraud_dataset/ANSWERS.md`.
+The answers are under Chapter 68 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 

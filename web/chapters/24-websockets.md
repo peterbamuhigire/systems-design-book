@@ -163,7 +163,7 @@ Push delivers every price within one network trip at a small fraction of polling
 
 ## 24.8 Exercises: Recall the handshake, count the cost, extend the lab
 
-The answers are in `solutions/ch24_websockets/ANSWERS.md`.
+The answers are under Chapter 24 in the free answers book, *Systems Design by Doing: Answers to the Questions*.
 
 *Recall*
 
