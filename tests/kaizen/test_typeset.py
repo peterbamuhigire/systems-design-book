@@ -263,3 +263,21 @@ def test_short_lead_ins_stay_with_what_follows():
     assert len(stuck) == 3
     assert "Recall" in stuck[0] and "rules are:" in stuck[1] and "See Table" in stuck[2]
     assert "sticky: true" in T.preamble("T", "T")
+
+
+OPENING = "![Two people at a counter each look at a phone](../figures/part0/figure_f1_1.svg)\n\n**Opening picture.** One sale, two phones.\n"
+
+
+def test_opening_picture_has_a_caption_but_no_number():
+    body = T.Converter().convert(OPENING)
+    assert body.count("#figure(") == 1 and 'kind: "opening"' in body and "numbering: none" in body
+    assert "One sale, two phones." in body and "Opening picture" not in body
+
+
+@pytest.mark.skipif(not HAVE_TYPST, reason="typst not installed")
+def test_opening_picture_stays_out_of_the_list_of_figures(tmp_path):
+    import fitz
+    src = T.preamble("t", "t") + "#outline(title: [List], target: figure.where(kind: image))\n#pagebreak()\n" + T.Converter().convert(OPENING)
+    with fitz.open(T.build("opening", src, tmp_path, False)) as doc:
+        pages = [p.get_text() for p in doc]
+    assert "One sale" not in pages[0] and "One sale" in pages[-1]

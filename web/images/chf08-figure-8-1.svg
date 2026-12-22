@@ -22,7 +22,7 @@
 <rect x="298" y="135" width="130" height="23" rx="0" fill="none" stroke="#1A1A1A" stroke-width="1"/>
 <path d="M200 75 L240 75 L240 100.5 L276 100.5" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M282 100.5 L274.8 97.02 L274.8 103.98 Z" fill="#1A1A1A"/>
-<text x="40" y="78.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">"amina"</text>
+<text x="40" y="78.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">“amina”</text>
 <text x="40" y="50" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">key</text>
 <text x="158" y="78.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Hash function</text>
 <text x="292" y="36" font-size="10.5" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif">0</text>

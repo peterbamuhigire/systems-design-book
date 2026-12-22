@@ -177,3 +177,20 @@ Appendix C. Never an image.
 
 File names use the label with a hyphen: `figure-21-2`. Each SVG carries its
 title, description, author, licence and, for AI-assisted work, that fact.
+
+## 12. House style of the finished pages
+
+`python tools/check_house_style.py FILE.pdf` reads the finished pages and
+fails on any of these:
+
+- a typeface outside the approved set. Text is Spectral, Public Sans and
+  JetBrains Mono. Libertinus Serif, which comes with Typst under the SIL Open
+  Font License, sets only the Greek letters, arrows and raised or lowered
+  signs that those three do not have; formulas use New Computer Modern Math;
+- a straight quotation mark, or a prime standing for an apostrophe, outside
+  code. Drawn labels get curly marks from `figures/draw.py`;
+- text in the outer 0.6 inch of the page;
+- a heading alone at the foot of a page;
+- a page with fewer than five lines and no picture.
+
+Digits in tables are lining and of equal width, so columns of figures line up.

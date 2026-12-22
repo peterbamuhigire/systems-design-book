@@ -94,8 +94,9 @@ def write(out, chapter=None):
                 raise SystemExit(f"export_pack: {len(figs)} figures but {len(doc)} pages")
             for i, f in enumerate(figs):
                 source = ROOT / f["output_files"].split(";")[0]
-                stem = source.stem
-                shutil.copyfile(source, out / "figures" / "svg" / source.name)
+                opening = f["kind"] == "illustration"
+                stem = f"opening_{source.stem}" if opening else source.stem
+                shutil.copyfile(source, out / "figures" / "svg" / f"{stem}.svg")
                 with fitz.open() as one:
                     one.insert_pdf(doc, from_page=i, to_page=i)
                     one.set_metadata({"title": f"{f['label']}: {f['title']}", "author": typeset.AUTHOR,
@@ -113,7 +114,8 @@ def write(out, chapter=None):
         index.append([f"Table {t.number}", "table", chapter_of(t.number), text(t.caption), "", name, typeset.AUTHOR, LICENCE])
 
     conv = typeset.Converter()
-    blocks = [conv.figure(f["alt_text"], ROOT / f["output_files"].split(";")[0], (f["label"].split()[1], f["caption"])) for f in figs]
+    blocks = [conv.opening(f["alt_text"], ROOT / f["output_files"].split(";")[0], f"**{f['label']}.** {f['caption']}") if f["kind"] == "illustration"
+              else conv.figure(f["alt_text"], ROOT / f["output_files"].split(";")[0], (f["label"].split()[1], f["caption"])) for f in figs]
     sheets = {"all-figures": ("Figures", blocks), "all-tables": ("Tables", [conv.table(t.lines, (t.number, t.caption)) for t in tabs])}
     for name, (title, body) in sheets.items():
         head = typeset.preamble(f"{typeset.TITLE}: {title}", typeset.TITLE)

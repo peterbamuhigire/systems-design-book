@@ -31,7 +31,7 @@ file name, title and description of every PDF are in `tools/pdf_meta.csv`.
   section; for "Chapters 4, 6 and 26" each number is linked.
 - Figures are SVG, copied from `figures/`, with the book's alternative text.
 - Part 0 chapters are numbered F1 to F10. Their pages are `fNN-slug.md` and their
-  images `chfNN-figure-X-Y.svg`; links to them are `[Chapter F1](ch:F1)`.
+  images `chfNN-figure-X-Y.svg`; a chapter's first picture is `chNN-opening.svg`; links to them are `[Chapter F1](ch:F1)`.
 
 ## Part introductions
 

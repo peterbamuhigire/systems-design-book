@@ -27,14 +27,14 @@
 <rect x="154" y="214" width="124" height="30" rx="5" fill="none" stroke="#1A1A1A" stroke-width="1.33"/>
 <path d="M216 260 L57 260" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 <path d="M63.2 263.48 L56 260 L63.2 256.52" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="52" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sender's phone</text>
+<text x="52" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Sender’s phone</text>
 <text x="216" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Server</text>
-<text x="380" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The group's phones</text>
+<text x="380" y="46" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The group’s phones</text>
 <text x="42" y="163" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" transform="rotate(-90 42 163)">in the outbox</text>
 <rect x="101.64" y="60.23" width="68.72" height="12" fill="#FFFFFF"/>
 <text x="136" y="69" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">message, id 1</text>
 <text x="216" y="96.6" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">New id: store it, give</text>
-<text x="216" y="109.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the group's next</text>
+<text x="216" y="109.94" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the group’s next</text>
 <text x="216" y="123.28" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">number</text>
 <rect x="303.76" y="79.89" width="50.48" height="12" fill="#FFFFFF"/>
 <text x="329" y="88.66" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">message,</text>

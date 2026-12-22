@@ -113,5 +113,5 @@
 <text x="361" y="207" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">B wins</text>
 <text x="180" y="222" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">treatment A</text>
 <text x="283.21" y="222" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">treatment B</text>
-<text x="216" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Most of A's patients were in group 2, where fewer people heal.</text>
+<text x="216" y="242" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Most of A’s patients were in group 2, where fewer people heal.</text>
 </svg>

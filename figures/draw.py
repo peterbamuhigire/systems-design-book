@@ -18,6 +18,7 @@ States: None (light grey), "focus" (pale blue), "bad" (pale orange and a hatch),
 import json
 import math
 import pathlib
+import re
 from xml.sax.saxutils import escape
 
 INK, GREY, LIGHT, BLUE, ORANGE, PBLUE, PORANGE, WHITE = (
@@ -36,6 +37,12 @@ class LayoutError(ValueError):
 
 def f(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def curly(s):
+    """Typographic quotation marks and apostrophes; code keeps its straight ones."""
+    s = re.sub(r"(^|[\s(\[])'", "\\1\u2018", s).replace("'", "\u2019")
+    return re.sub(r'(^|[\s(\[\u2018])"', "\\1\u201c", s).replace('"', "\u201d")
 
 
 def text_width(s, size=11, bold=False, mono=False):
@@ -124,6 +131,7 @@ class Canvas:
             raise LayoutError(f"{s!r}: {size} units is under 7 pt")
         if colour == ORANGE:
             raise LayoutError(f"{s!r}: orange is for lines and shapes, not text")
+        s = s if mono else curly(s)
         wd = text_width(s, size, bold, mono)
         x0 = x - {"start": 0, "middle": wd / 2, "end": wd}[anchor]
         box = (x0, y - 0.74 * size, x0 + wd, y + 0.2 * size)

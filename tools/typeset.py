@@ -35,6 +35,7 @@ META = ROOT / "tools" / "pdf_meta.csv"
 CHAPTER = re.compile(r"^## Chapter (F\d+|\d+): (.*)$")
 FIGURE_RE = re.compile(r"^!\[(.*)\]\(([^)\s]+)\)\s*$")
 CAPTION = re.compile(r"^\*\*(Figure|Table) ([\w.]+)\.\*\* (.+)$")
+OPENING = re.compile(r"^\*\*Opening picture\.\*\* (.+)$")
 CHECKBOX = re.compile(r"^- \[ \] (.*)$")
 PART = re.compile(r"^# Part (\d+): (.*)$")
 TITLE = "Systems Design by Doing"
@@ -131,6 +132,7 @@ def typ_string(text):
 
 def plain(text):
     """Text outside code: escaped, with C_s as a subscript and 2^10 as a power."""
+    text = re.sub(r"(?:(?<=\w)|^)'(?=[a-z])", "\u2019", text)  # Typst would print the one in T1's as a prime
     text = esc(text)
     text = re.sub(r"(?<![\w\\])([A-Z])\\_([a-z])(?![A-Za-z0-9_])", r"\1#sub[\2]", text)  # C_s prints as a subscript
     text = re.sub(r"(?<=[\w)])\^(?:\(([^()]*)\)|(\w+))", lambda m: f"#super[{m.group(1) or m.group(2)}]", text)  # 2^10
@@ -261,13 +263,20 @@ class Converter:
         lines.append("  ))")
         return "\n".join(lines)
 
+    def image(self, alt, path):
+        src = (BOOK / path).resolve() if not pathlib.Path(path).is_absolute() else pathlib.Path(path)
+        rel = "@@ROOT@@/" + src.relative_to(self.root).as_posix() if src.is_relative_to(self.root) else src.as_posix()
+        return f"image({typ_string(rel)}, width: 100%, alt: {typ_string(alt)})"
+
     def figure(self, alt, path, cap=None):
         self.figures += 1
         num, text = cap or (f"{self.chapter}.{self.figures}", alt)
-        src = (BOOK / path).resolve() if not pathlib.Path(path).is_absolute() else pathlib.Path(path)
-        rel = "@@ROOT@@/" + src.relative_to(self.root).as_posix() if src.is_relative_to(self.root) else src.as_posix()
-        return (f"#figure(numbering: _ => {typ_string(num)}, caption: {caption(text)},\n"
-                f"  image({typ_string(rel)}, width: 100%, alt: {typ_string(alt)}))")
+        return f"#figure(numbering: _ => {typ_string(num)}, caption: {caption(text)},\n  {self.image(alt, path)})"
+
+    def opening(self, alt, path, text):
+        """The picture that opens a chapter or part: a caption, no number, not in the list of figures."""
+        return (f'#figure(kind: "opening", supplement: none, numbering: none, outlined: false, caption: [{inline(text)}],\n'
+                f"  {self.image(alt, path)})")
 
     def convert(self, md):
         """Markdown text to Typst body markup."""
@@ -341,6 +350,11 @@ class Converter:
             if m:
                 flush()
                 k = next_text(lines, i + 1)
+                o = OPENING.match(lines[k]) if k < len(lines) else None
+                if o:
+                    out.append(self.opening(m.group(1), m.group(2), o.group(1)))
+                    i = k + 1
+                    continue
                 c = CAPTION.match(lines[k]) if k < len(lines) else None
                 c = c if c and c.group(1) == "Figure" else None
                 out.append(self.figure(m.group(1), m.group(2), (c.group(2), c.group(3)) if c else None))
@@ -415,7 +429,7 @@ def preamble(title, short):
       if opener {{ align(if calc.even(page-no) {{ left }} else {{ right }})[#page-no] }} else if calc.even(page-no) {{ [#page-no #h(1fr) {inline(short)} ] }} else {{ [#name #h(1fr) #page-no] }}
     }}
   }})
-#set text(font: "Spectral", size: 10pt, lang: "en", region: "gb")
+#set text(font: ("Spectral", "Libertinus Serif"), size: 10pt, lang: "en", region: "gb")
 #set par(justify: true, leading: 0.62em, spacing: 0.9em)
 #let lead(body) = block(sticky: true, above: 0.9em, below: 0.9em, body)   // stays on the page of what follows
 #show raw: set text(font: "JetBrains Mono", size: 7.5pt, ligatures: false, features: (calt: 0))
@@ -433,7 +447,7 @@ def preamble(title, short):
 #show heading.where(level: 3): set text(size: 11pt)
 #show figure.caption: set text(font: "Public Sans", size: 8pt)
 #show figure.caption: it => align(left, block(width: 100%, sticky: it.position == top)[#set par(justify: false)
-  #strong[#it.supplement #context it.counter.display(it.numbering).] #it.body])
+  #if it.numbering != none [#strong[#it.supplement #context it.counter.display(it.numbering).] ]#it.body])
 #show figure.where(kind: table): set figure.caption(position: top)
 #let in-outline = state("in-outline", false)
 #let flex-caption(short, long) = context if in-outline.get() {{ short }} else {{ long }}
@@ -441,7 +455,7 @@ def preamble(title, short):
 #let checkbox = box(width: 0.62em, height: 0.62em, stroke: 0.6pt, baseline: -0.04em)
 #show figure.where(kind: table): set block(breakable: true)
 #show figure.where(kind: table): set align(left)
-#show table: set text(font: "Public Sans", size: 8pt, hyphenate: false)
+#show table: set text(font: ("Public Sans", "Libertinus Serif"), size: 8pt, hyphenate: false, number-type: "lining", number-width: "tabular")
 #show table: set par(justify: false)
 #set table.cell(breakable: false)
 #show link: set text(fill: rgb("#1A1A1A"))

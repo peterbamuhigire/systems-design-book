@@ -97,8 +97,8 @@
 <text x="369" y="218" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">write</text>
 <text x="369" y="256" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">accepted</text>
 <text x="200" y="216" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">link cut</text>
-<text x="133" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">holds A's write only</text>
-<text x="283" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: C's write only</text>
+<text x="133" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">holds A’s write only</text>
+<text x="283" y="281" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">C copies to B: C’s write only</text>
 <text x="2" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">After the link heals:</text>
-<text x="118" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">last writer wins; the other side's writes are lost.</text>
+<text x="118" y="302" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">last writer wins; the other side’s writes are lost.</text>
 </svg>

@@ -91,3 +91,5 @@
   13. Chapters 72 and 75 use the same days to choose the threshold and to measure cost. The text of Chapter 72 now says so; the labs are unchanged.
   14. British "quantisation" is used in prose. The title of a cited paper and names in the code keep their own spelling.
   15. No illustration has been drawn. The image service refuses to generate until its last payment is settled. `figures/illustrations/SCENES.md` holds the 100 planned scenes.
+  16. Opening pictures carry no figure number and stay out of the list of figures, so all 137 existing figure numbers stay as they are. If you want them numbered, the cost is one renumbering pass.
+  17. Libertinus Serif (SIL Open Font Licence, supplied with Typst) sets the Greek letters, arrows and raised or lowered signs that the approved faces lack. The approved faces are unchanged. To reverse, name another font in `tools/typeset.py` and build again.

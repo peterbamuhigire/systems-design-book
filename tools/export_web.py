@@ -228,7 +228,18 @@ def wrap_comment(indent, comment):
     return [f"{indent}# {w}" for w in textwrap.wrap(text, width)] or [f"{indent}#"]
 
 
-FIGURE_RE = re.compile(r"^!\[(.*)\]\(\.\./figures/(part\w+)/figure_f?(\d+)_(\d+)\.svg\)\s*$")
+FIGURE_RE = re.compile(r"^!\[(.*)\]\(\.\./(figures/part\w+/figure_f?(\d+)_(\d+)\.svg)\)\s*$")
+OPENING_RE = re.compile(r"^!\[(.*)\]\(\.\./(figures/illustrations/out/\w+\.svg)\)\s*$")
+
+
+def web_figure(number, line):
+    """(description, file name on the site, source file) of a picture line, or None."""
+    fig, opening = FIGURE_RE.match(line), OPENING_RE.match(line)
+    if fig:
+        return fig.group(1), f"ch{file_label(number)}-figure-{fig.group(3)}-{fig.group(4)}.svg", ROOT / fig.group(2)
+    if opening:
+        return opening.group(1), f"ch{file_label(number)}-opening.svg", ROOT / opening.group(2)
+    return None
 
 
 def convert(number, row, part, body, info, known):
@@ -267,9 +278,9 @@ def convert(number, row, part, body, info, known):
             linked = set()
             out.append("#" * (len(h.group(1)) - 1) + " " + h.group(2))
             continue
-        fig = FIGURE_RE.match(line)
+        fig = web_figure(number, line)
         if fig:                                       # a built figure: the site keeps a copy in images/
-            out.append(f"![{escape_dollars(fig.group(1))}](../images/ch{file_label(number)}-figure-{fig.group(3)}-{fig.group(4)}.svg)")
+            out.append(f"![{escape_dollars(fig[0])}](../images/{fig[1]})")
             continue
         out.append(prose(line, number, linked, known))
     assert fence is None, f"chapter {number}: unclosed code fence"
@@ -333,7 +344,7 @@ file name, title and description of every PDF are in `tools/pdf_meta.csv`.
   section; for "Chapters 4, 6 and 26" each number is linked.
 - Figures are SVG, copied from `figures/`, with the book's alternative text.
 - Part 0 chapters are numbered F1 to F10. Their pages are `fNN-slug.md` and their
-  images `chfNN-figure-X-Y.svg`; links to them are `[Chapter F1](ch:F1)`.
+  images `chfNN-figure-X-Y.svg`; a chapter's first picture is `chNN-opening.svg`; links to them are `[Chapter F1](ch:F1)`.
 
 ## Part introductions
 
@@ -371,10 +382,7 @@ def main(argv=None):
         part, title, body = book[n]
         if title != man[n]["title"]:
             raise SystemExit(f"chapter {n}: book title {title!r} differs from the manifest")
-        for m in filter(None, map(FIGURE_RE.match, body)):   # copy each figure into images/
-            name = f"ch{file_label(n)}-figure-{m.group(3)}-{m.group(4)}.svg"
-            letter = "f" if n.startswith("F") else ""
-            src = ROOT / "figures" / m.group(2) / f"figure_{letter}{m.group(3)}_{m.group(4)}.svg"
+        for _, name, src in filter(None, (web_figure(n, line) for line in body)):   # copy each picture into images/
             (out / "images" / name).write_bytes(src.read_bytes())
             written_img.add(name)
         text = convert(n, man[n], part, body, info[n], man)

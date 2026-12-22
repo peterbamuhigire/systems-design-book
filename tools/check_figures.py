@@ -54,6 +54,8 @@ KINDS = {"table", "chart", "diagram", "illustration", "formula"}
 LABEL = re.compile(r"^(Figure|Table|Formula) ((F\d+|\d+|[A-Z])\.(\d+))$")
 CAPTION = re.compile(r"^\**(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)(?=[.:*])")
 IMAGE = re.compile(r"^!\[")
+OPENING = re.compile(r"^\*\*Opening picture\.\*\* ")         # a chapter's first picture: a caption, no number
+OPENING_LABEL = re.compile(r"^Opening picture (F\d+|\d+|Part \d)$")
 
 
 def load_words(path=WORDS):
@@ -142,8 +144,8 @@ def text_findings(label, lines, start):
         if in_code:
             continue
         m = CAPTION.match(line)
-        if m:
-            key = f"{m.group(1)} {m.group(2)}"
+        if m or OPENING.match(line):
+            key = f"{m.group(1)} {m.group(2)}" if m else f"Opening picture {label}"
             if key in captions:
                 found.append((start + off, "duplicate", f"{key} captioned twice"))
             captions.setdefault(key, start + off)
@@ -151,6 +153,8 @@ def text_findings(label, lines, start):
         for c in re.finditer(r"\b(Figure|Table) ((?:F\d+|\d+|[A-Z])\.\d+)\b", line):
             first_cite.setdefault(f"{c.group(1)} {c.group(2)}", start + off)
     for key, ln in captions.items():
+        if key.startswith("Opening"):
+            continue
         if key not in first_cite:
             found.append((ln, "uncited", f"{key} is never cited in its chapter"))
         elif first_cite[key] > ln:
@@ -166,7 +170,7 @@ def text_findings(label, lines, start):
         if in_code or not IMAGE.match(line):
             continue
         near = lines[max(0, i - 2):i] + lines[i + 1:i + 3]
-        if not any(CAPTION.match(x) and x.lstrip("*").startswith("Figure") for x in near):
+        if not any(OPENING.match(x) or CAPTION.match(x) and x.lstrip("*").startswith("Figure") for x in near):
             found.append((start + i, "unnumbered", "image without a numbered Figure caption"))
     for i, rows in table_blocks(lines):
         near = lines[max(0, i - 3):i]
@@ -254,8 +258,11 @@ def hash_finding(row, root, codes):
 def row_findings(row, banned, american):
     out, status = [], (row.get("status") or "").strip()
     label, kind = (row.get("label") or "").strip(), (row.get("kind") or "").strip()
-    if not LABEL.match(label):
-        out.append(("field", f"label {label!r} is not 'Figure|Table|Formula <chapter>.<n>'"))
+    opening = OPENING_LABEL.match(label)
+    if not LABEL.match(label) and not opening:
+        out.append(("field", f"label {label!r} is not 'Figure|Table|Formula <chapter>.<n>' or 'Opening picture <chapter>'"))
+    if opening and (opening.group(1) != row.get("chapter") or kind != "illustration"):
+        out.append(("field", "an opening picture is an illustration and names its own chapter"))
     if kind not in KINDS:
         out.append(("field", f"kind {kind!r} is not one of {sorted(KINDS)}"))
     if status not in STATUSES:
@@ -344,7 +351,7 @@ def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, s
                 continue
             if lab not in captions:
                 found.append((lab, "unnumbered", f"made row has no caption in chapter {label}", True))
-            elif lab not in cites:
+            elif lab not in cites and not OPENING_LABEL.match(lab):
                 found.append((lab, "uncited", f"made row is never cited in chapter {label}", True))
     if pedagogy:
         for label, (f, start, lines) in sorted(texts.items(), key=lambda kv: cp.order(kv[0])):
@@ -353,7 +360,7 @@ def run(paths, register=REGISTER, chapter_spec=None, kind=None, checked=False, s
             mine = [r for r in rows if (r.get("chapter") or "").strip() == label]
             for ln, k, msg in pedagogy_findings(mine, lines, start):
                 found.append((f"chapter {label} line {ln}" if isinstance(ln, int) else ln, k, msg, False))
-    charts = [r for r in rows if (r.get("kind") or "").strip() in ("chart", "diagram") and rank((r.get("status") or "").strip()) >= 2]
+    charts = [r for r in rows if (r.get("kind") or "").strip() in ("chart", "diagram", "illustration") and rank((r.get("status") or "").strip()) >= 2]
     codes = rebuild(charts, root)
     for r in charts:
         msg = hash_finding(r, root, codes)

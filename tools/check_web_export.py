@@ -184,8 +184,8 @@ def check_chapter(path, row, man, book):
             img = (path.parent / src).resolve()
             if not img.is_file():
                 fail(path, i, f"image {src} does not exist")
-            elif img.suffix == ".svg" and img.stat().st_size > 60_000:
-                fail(path, i, f"image {src} is over 60 KB")
+            elif img.suffix == ".svg" and img.stat().st_size > (250_000 if img.stem.endswith("-opening") else 60_000):
+                fail(path, i, f"image {src} is too large (60 KB; an opening picture 250 KB)")
             elif img.suffix == ".png" and img.stat().st_size > 250_000:
                 fail(path, i, f"image {src} is over 250 KB")
             if len(alt.split()) < 8:

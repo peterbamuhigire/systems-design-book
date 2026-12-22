@@ -184,3 +184,45 @@ def test_sentence_that_opens_with_a_label_is_a_citation(tmp_path):
     assert book != BOOK
     k, _ = kinds(tmp_path, [row(status="made", alt_text=ALT)], book)
     assert not {"duplicate", "uncited"} & set(k)
+
+
+OPENER = "**Opening picture.** Two phones and one unfinished sale."
+OPEN_BOOK = BOOK.replace("## Chapter 1: Load\n", "## Chapter 1: Load\n\n![x](../figures/illustrations/out/1.svg)\n\n" + OPENER + "\n")
+
+
+def opener(**kw):
+    return row(**{**dict(label="Opening picture 1", kind="illustration", status="made", section_cited="1.1"), **kw})
+
+
+BASE = [row(status="specified"), row(label="Table 1.1", kind="table", title="Costs", caption="Costs", status="specified", alt_text="")]
+
+
+def test_opening_picture_needs_no_number_or_citation(tmp_path):
+    k, failed = kinds(tmp_path, [opener(), *BASE], book=OPEN_BOOK)
+    assert k == [] and not failed
+
+
+def test_opening_picture_missing_from_its_chapter_fails(tmp_path):
+    k, failed = kinds(tmp_path, [opener(), *BASE])
+    assert "unnumbered" in k and failed
+
+
+def test_opening_picture_twice_in_a_chapter_fails(tmp_path):
+    k, _ = kinds(tmp_path, [opener(), *BASE], book=OPEN_BOOK + "\n" + OPENER + "\n")
+    assert "duplicate" in k
+
+
+def test_opening_picture_label_must_match_its_chapter(tmp_path):
+    k, failed = kinds(tmp_path, [opener(label="Opening picture 2")], register_only=True)
+    assert k == ["field"] and failed
+
+
+def test_part_opening_picture_is_a_valid_label(tmp_path):
+    k, failed = kinds(tmp_path, [opener(label="Opening picture Part 4", chapter="Part 4")], register_only=True)
+    assert k == [] and not failed
+
+
+def test_opening_picture_is_rebuilt_and_its_hash_compared(tmp_path):
+    (tmp_path / "gen.py").write_text("open('1.svg', 'w').write('new')", encoding="utf-8")
+    k, failed = kinds(tmp_path, [opener(generator="python gen.py", output_files="1.svg", output_sha256="0" * 64)], register_only=False, book=OPEN_BOOK)
+    assert "hash" in k and failed

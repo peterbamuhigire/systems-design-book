@@ -131,7 +131,7 @@
 <text x="216" y="91.08" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">Is the king</text>
 <text x="216" y="105.05" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">attacked?</text>
 <text x="216" y="134" font-size="10.5" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">if so, drop it</text>
-<text x="4" y="172" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">K king, N knight, R rook. White is to move; the shaded pieces are Black's.</text>
+<text x="4" y="172" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">K king, N knight, R rook. White is to move; the shaded pieces are Black’s.</text>
 <text x="4" y="202" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">The proof: count every line of play (perft)</text>
 <text x="292" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Published</text>
 <text x="362" y="202" font-size="11" text-anchor="end" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Ours</text>
