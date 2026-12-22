@@ -448,6 +448,7 @@ def preamble(title, short):
 #show figure.caption: set text(font: "Public Sans", size: 8pt)
 #show figure.caption: it => align(left, block(width: 100%, sticky: it.position == top)[#set par(justify: false)
   #if it.numbering != none [#strong[#it.supplement #context it.counter.display(it.numbering).] ]#it.body])
+#show figure.where(kind: "opening"): set block(above: 1.6em, below: 1.4em)
 #show figure.where(kind: table): set figure.caption(position: top)
 #let in-outline = state("in-outline", false)
 #let flex-caption(short, long) = context if in-outline.get() {{ short }} else {{ long }}

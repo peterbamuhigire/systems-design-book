@@ -281,3 +281,15 @@ def test_opening_picture_stays_out_of_the_list_of_figures(tmp_path):
     with fitz.open(T.build("opening", src, tmp_path, False)) as doc:
         pages = [p.get_text() for p in doc]
     assert "One sale" not in pages[0] and "One sale" in pages[-1]
+
+
+@pytest.mark.skipif(not HAVE_TYPST, reason="typst not installed")
+def test_opening_picture_has_clear_space_above_it(tmp_path):
+    """The picture must not touch the paragraph before it: at least 10 pt of white."""
+    import fitz
+    src = T.preamble("t", "t") + T.Converter().convert("The line above.\n\n" + OPENING)
+    with fitz.open(T.build("gap", src, tmp_path, False)) as doc:
+        page = next(p for p in doc if "The line above." in p.get_text())
+        text = page.search_for("The line above.")[0]
+        top = min(d["rect"].y0 for d in page.get_drawings() if d["rect"].y0 > text.y0)
+    assert top - text.y1 >= 10
