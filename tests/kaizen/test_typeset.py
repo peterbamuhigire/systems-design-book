@@ -253,3 +253,12 @@ def test_eight_columns_leave_every_word_whole():
     assert sum(widths) <= T.TABLE_WIDTH + 8
     assert widths[5] > widths[4]
     assert widths[3] >= len("Likelihood") * T.TABLE_CHAR
+
+
+def test_short_lead_ins_stay_with_what_follows():
+    """A group heading or a line ending in a colon must not be the last line of a page."""
+    out = T.Converter().convert("*Recall*\n\n1. First.\n\nThe rules are:\n\n- one\n\nA plain sentence.\n\nSee Table 1.1.\n\n| a |\n| --- |\n| b |\n")
+    stuck = [ln for ln in out.splitlines() if ln.startswith("#lead[")]
+    assert len(stuck) == 3
+    assert "Recall" in stuck[0] and "rules are:" in stuck[1] and "See Table" in stuck[2]
+    assert "sticky: true" in T.preamble("T", "T")

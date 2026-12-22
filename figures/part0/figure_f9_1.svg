@@ -20,12 +20,12 @@
 <path d="M412 166 V184 H430" fill="none" stroke="#1A1A1A" stroke-width="1.33" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="178" y="47" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A check you ran</text>
 <text x="178" y="66" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">command</text>
-<text x="232" y="66" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">python -B -m</text>
-<text x="232" y="80" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">labs.ch01_scalability.usl_lab</text>
+<text x="232" y="66" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">python -B -m</text>
+<text x="232" y="80" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">labs.ch01_scalability.usl_lab</text>
 <text x="178" y="97" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">result</text>
 <text x="232" y="97" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">peak at 31.8 workers, 9086 req/s</text>
 <text x="178" y="114" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">revision</text>
-<text x="232" y="114" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">abc1234</text>
+<text x="232" y="114" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">abc1234</text>
 <text x="72" y="20.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Command</text>
 <text x="72" y="34.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">what you typed</text>
 <text x="72" y="70.09" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">Result</text>
@@ -34,11 +34,11 @@
 <text x="72" y="134.06" font-size="11" text-anchor="middle" fill="#1A1A1A" font-family="Public Sans, sans-serif">the code version</text>
 <text x="178" y="183" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">A check you did not run</text>
 <text x="178" y="202" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">command</text>
-<text x="232" y="202" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">python -B -m pytest -q</text>
+<text x="232" y="202" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">python -B -m pytest -q</text>
 <text x="178" y="219" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">result</text>
 <text x="232" y="219" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">NOT ASSESSED (check not run)</text>
 <text x="178" y="236" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif" font-weight="700">revision</text>
-<text x="232" y="236" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">abc1234</text>
+<text x="232" y="236" font-size="10.5" text-anchor="start" fill="#1A1A1A" font-family="JetBrains Mono, monospace">abc1234</text>
 <text x="2" y="190" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">A check that you did not run</text>
 <text x="2" y="203.97" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">gets its own record. Nobody</text>
 <text x="2" y="217.94" font-size="11" text-anchor="start" fill="#1A1A1A" font-family="Public Sans, sans-serif">can then mistake it for a</text>

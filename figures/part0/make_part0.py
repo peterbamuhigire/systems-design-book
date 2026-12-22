@@ -390,7 +390,7 @@ def fig_f9_1():
             c.text(178, yy, n, 10.5, bold=True)
             at.append(yy - 4)
             for part in v:
-                c.text(232, yy, part, 10.5)
+                c.text(232, yy, part, 10.5, mono=n != "result")      # typed text is set in the code typeface
                 yy += 14
             yy += 3
         return at

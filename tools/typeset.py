@@ -272,11 +272,17 @@ class Converter:
     def convert(self, md):
         """Markdown text to Typst body markup."""
         lines = md.splitlines()
-        out, i, para, held = [], 0, [], None
+        out, i, para, held, short = [], 0, [], None, set()
 
         def flush():
             if para:
-                out.append(inline(" ".join(s.strip() for s in para)))
+                said = " ".join(s.strip() for s in para)
+                if re.match(r"^\*[^*]+\*$", said) or said.endswith(":"):
+                    out.append(f"#lead[{inline(said)}]")
+                else:
+                    if len(said) < 90:
+                        short.add(len(out))
+                    out.append(inline(said))
                 para.clear()
             return None
 
@@ -385,7 +391,9 @@ class Converter:
         flush()
         # list items must stay on consecutive lines; everything else is a block
         text, prev_list = [], False
-        for blk in out:
+        for n, blk in enumerate(out):
+            if n in short and n + 1 < len(out) and out[n + 1].startswith(("#figure(", "#block(", "```")):
+                blk = f"#lead[{blk}]"                      # one line that introduces a table, figure or listing
             is_list = bool(re.match(r"^\s*([-+]|\d+\.) ", blk)) and "\n" not in blk
             text.append(blk if (is_list and prev_list) else ("\n" + blk if text else blk))
             prev_list = is_list
@@ -409,6 +417,7 @@ def preamble(title, short):
   }})
 #set text(font: "Spectral", size: 10pt, lang: "en", region: "gb")
 #set par(justify: true, leading: 0.62em, spacing: 0.9em)
+#let lead(body) = block(sticky: true, above: 0.9em, below: 0.9em, body)   // stays on the page of what follows
 #show raw: set text(font: "JetBrains Mono", size: 7.5pt, ligatures: false, features: (calt: 0))
 #show raw.where(block: true): it => {{
   show raw.line: it => {{
